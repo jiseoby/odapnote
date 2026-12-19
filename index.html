@@ -88,6 +88,11 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.04
 .hp-row{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;margin-bottom:4px;color:#334155}
 .hp-bar{height:12px;border-radius:999px;background:#e2e8f0;overflow:hidden;border:1px solid #cbd5e1}
 .hp-bar>i{display:block;height:100%;background:#16a34a;transition:width .25s ease,background .25s ease}
+.death-modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.72);display:none;align-items:center;justify-content:center;padding:16px;z-index:9999}
+.death-modal{background:#fff;border:2px solid #dc2626;border-radius:16px;max-width:400px;width:100%;padding:22px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.death-modal h3{margin:0 0 8px;color:#b91c1c;font-size:18px}
+.death-modal p{margin:0 0 16px;color:#334155;font-size:13.5px;line-height:1.6}
+.death-modal button{width:100%;background:#dc2626;margin:0}
 @media print{header,button,.noprint{display:none}body{background:#fff}}
 </style>
 </head>
@@ -266,6 +271,13 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.04
       </div>
     </div>
   </section>
+  <div id="deathModal" class="death-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="deathModalTitle">
+    <div class="death-modal">
+      <h3 id="deathModalTitle">💀 사망했습니다!</h3>
+      <p id="deathModalMsg">60초 동안 아무 입력이 없어 마력이 고갈되어 전사했습니다.<br>모든 정복 모험 기록(체력·연속 정답·진행 상태)이 초기화되었습니다.<br>오답 사진을 다시 1회 첨부하면 정복 모험이 다시 열립니다.</p>
+      <button type="button" onclick="closeDeathModal()">확인</button>
+    </div>
+  </div>
 
   <!-- 하단: 개인정보처리방침 · AI 사진 분석 고지 -->
   <section class="card" id="privacyNotice">
@@ -371,13 +383,46 @@ function tryOpenPhotoPicker(){
   }
   photoInput.click();
 }
-let fqUnlocked=localStorage.getItem('odap_fq_unlocked')==='1';
+let fqUnlocked=false;
+let fqInactivityTimer=null;
+const FQ_INACTIVITY_MS=60000;
 function updateFantasyVisibility(){
-  const unlocked=fqUnlocked||guestUploads>=1||drafts.length>=1||(currentUser&&data.length>=1);
-  if(unlocked&&!fqUnlocked){fqUnlocked=true;localStorage.setItem('odap_fq_unlocked','1');}
   const el=document.getElementById('fantasyQuestCard');
-  if(el)el.style.display=unlocked?'block':'none';
+  if(el)el.style.display=fqUnlocked?'block':'none';
 }
+function clearInactivityTimer(){
+  if(fqInactivityTimer){clearTimeout(fqInactivityTimer);fqInactivityTimer=null;}
+}
+function resetInactivityTimer(){
+  clearInactivityTimer();
+  if(!fqUnlocked)return;
+  fqInactivityTimer=setTimeout(()=>triggerInactivityDeath(),FQ_INACTIVITY_MS);
+}
+function triggerInactivityDeath(){
+  clearInactivityTimer();
+  if(!fqUnlocked)return;
+  fqUnlocked=false;
+  fqSolved=0;fqStreak=0;fqHp=100;
+  localStorage.removeItem('odap_fq_unlocked');
+  saveFantasyState();
+  if(fantasyResult){fantasyResult.className='fantasy-result';fantasyResult.textContent='';}
+  pickRandomFantasy(null);
+  updateFantasyVisibility();
+  const modal=document.getElementById('deathModal');
+  if(modal)modal.style.display='flex';
+}
+function closeDeathModal(){
+  const modal=document.getElementById('deathModal');
+  if(modal)modal.style.display='none';
+}
+function unlockFantasyQuest(){
+  fqUnlocked=true;
+  updateFantasyVisibility();
+  resetInactivityTimer();
+}
+['keydown','input','pointerdown','touchstart','click'].forEach(ev=>{
+  document.addEventListener(ev,()=>{if(fqUnlocked)resetInactivityTimer();},{passive:true});
+});
 function updateGuestUploadUI(){
   updateFantasyVisibility();
   if(currentUser){
@@ -421,7 +466,7 @@ function addPhotoDraft(file){
     const d={id:'d'+Date.now()+Math.random().toString(36).slice(2),photo:c.toDataURL('image/jpeg',0.74),student:'',concept:'',level:'표준',type:'',score:null,memo:'',similar:[],interpreted:false,analyzing:true,error:'',ai_mode:'',model:'',usage:null};
     drafts.unshift(d);
     renderDrafts();
-    updateFantasyVisibility();
+    unlockFantasyQuest();
     analyzeDraft(d);
   };
   img.onerror=()=>setMsg(formMsg,'사진을 읽을 수 없습니다. 다른 사진으로 다시 시도해 주세요.',false);
@@ -1005,6 +1050,9 @@ function submitFantasy(){
   }
   pickRandomFantasy(fqCurrent.id);
 }
+fqSolved=0;fqStreak=0;fqHp=100;
+localStorage.removeItem('odap_fq_unlocked');
+saveFantasyState();
 pickRandomFantasy(null);
 updateFantasyVisibility();
 render();
