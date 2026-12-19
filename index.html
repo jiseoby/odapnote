@@ -516,12 +516,18 @@ async function analyzeDraft(d){
 function renderSimilarCards(d){
   const grid=document.getElementById('simCardsGrid');
   if(!grid||!d||!Array.isArray(d.similar)||!d.similar.length)return;
+  const fallbackGenres=['무협','판타지','로맨스'];
+  const genreIcon={무협:'⚔️',판타지:'🪄',로맨스:'🌹'};
+  const genreTint={무협:'#fffbeb',판타지:'#f5f3ff',로맨스:'#fff1f2'};
   grid.innerHTML=d.similar.slice(0,3).map((s,i)=>{
     const question=esc(typeof s==='string'?s:(s.question||''));
     const answer=esc((s&&typeof s==='object')?(s.answer||''):'');
     const lv=esc((s&&typeof s==='object'&&s.level)||d.level||'표준');
-    return `<div class="qcard">
-      <div class="qcard-head"><b>${esc(d.concept||'수학')} · 유사문제 ${i+1}</b><span>${lv}</span></div>
+    const gRaw=(s&&typeof s==='object'&&s.genre)||fallbackGenres[i%3];
+    const gIcon=genreIcon[gRaw]||'📖';
+    const gBg=genreTint[gRaw]||'#ffffff';
+    return `<div class="qcard" style="background:${gBg}">
+      <div class="qcard-head"><b>${gIcon} [${esc(gRaw)}] ${esc(d.concept||'수학')} · 유사문제 ${i+1}</b><span>${lv}</span></div>
       <div class="qcard-q" style="white-space:pre-wrap">${question}</div>
       <div class="qcard-foot"><span>수학 오답노트 by 아뎁투스 아스타르테스(Adeptus Astartes)</span><button type="button" class="ans-reveal" onclick="this.classList.toggle('open')"><span class="ans-hint">정답 터치하여 보기</span><span class="ans-val">정답: ${answer||'-'}</span></button></div>
     </div>`;
