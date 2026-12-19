@@ -1220,6 +1220,178 @@ const FANTASY_1000=(()=>{
     const p=[5,7,11,13][i%4], a=2+(i%(p-2)), exp=(p-1)*4+2, rem=(a*a)%p;
     list.push({id:list.length+1,genre:'[대학수학] 초월 · 다중우주 합동식',q:`다중우주 엔트로피 열쇠! 페르마 소정리를 이용해 ${a}^${exp} 을 소수 ${p}로 나눈 나머지 (mod ${p})를 구하시오.`,ans:String(rem),win:`👑 시공과 감정을 초월한 절대 수리! "${a}^${exp} ≡ ${a}² ≡ ${rem} (mod ${p}), 완벽!"`,lose:`🌀 다중우주가 흔들립니다! "${a}² mod ${p} = ${rem}이오!"`});
   }
+  // === 영웅(Hero) · 전설(Legend) · 신화(Mythic) 등급 전체 고난이도 복합 유형 전면 업그레이드 ===
+  const tierFn = (id) => {
+    if ((id>=321&&id<=360)||(id>=801&&id<=840)||(id>=961&&id<=1000)||(id>=1201&&id<=1240)||(id>=1561&&id<=1600)||(id>=1961&&id<=2000)) return '신화';
+    if ((id>=201&&id<=280)||(id>=721&&id<=760)||(id>=881&&id<=920)||(id>=1881&&id<=1960)) return '전설';
+    if ((id>=281&&id<=320)||(id>=441&&id<=480)||(id>=521&&id<=560)||(id>=601&&id<=680)||(id>=761&&id<=800)||(id>=921&&id<=960)||(id>=1161&&id<=1200)||(id>=1321&&id<=1360)||(id>=1441&&id<=1480)||(id>=1681&&id<=1720)) return '영웅';
+    return null;
+  };
+  let hIdx = 0, lIdx = 0, mIdx = 0;
+  for (let i = 0; i < list.length; i++) {
+    const q = list[i];
+    const t = tierFn(q.id);
+    if (!t) continue;
+    if (t === '영웅') {
+      const k = hIdx++;
+      const sub = k % 5;
+      if (sub === 0) {
+        const a = 3 + (k % 5), b = 2 + (Math.floor(k / 5) % 4);
+        const ans = a * a * a - 3 * a * b;
+        q.genre = '⚔️ [영웅 · 대수학] 근과 계수 3차 대칭식';
+        q.q = `[${q.genre}] 이차방정식 x² - ${a}x + ${b} = 0 의 두 근 α, β 에 대하여 α³ + β³ 의 값을 구하시오. (직관 생략 금지, 곱셈공식 변형 필수)`;
+        q.ans = String(ans);
+        q.win = `⚔️ (α+β)³ - 3αβ(α+β) = ${ans}! 고난이도 영웅 퀘스트 격파!`;
+        q.lose = `💢 대칭식 변형에서 삐끗했습니다! 정답은 ${ans}입니다.`;
+      } else if (sub === 1) {
+        const x = 2 + (k % 5), y = 3 + (Math.floor(k / 5) % 4), z = 1 + (k % 4);
+        const s1 = x + y, s2 = y + z, s3 = z + x, ans = x * y * z;
+        q.genre = '⚔️ [영웅 · 연립] 3원 순환 연립방정식';
+        q.q = `[${q.genre}] 세 수 x, y, z가 x+y=${s1}, y+z=${s2}, z+x=${s3} 를 모두 만족할 때, 세 수의 곱 xyz 의 값은?`;
+        q.ans = String(ans);
+        q.win = `⚔️ 세 식을 모두 더해 x+y+z를 먼저 구한 완벽한 풀이! xyz = ${ans}!`;
+        q.lose = `💢 순환 연립의 함정에 빠졌습니다! 정답은 ${ans}입니다.`;
+      } else if (sub === 2) {
+        const w = 100 + (k % 3) * 100, pA = 12 + (k % 3) * 4, pB = 4 + (k % 2) * 4;
+        const mix1 = (w * pA / 100 + w * pB / 100) / (2 * w) * 100;
+        const evap = w / 2;
+        const ans = Math.round((2 * w * mix1 / 100) / (2 * w - evap) * 1000) / 10;
+        if (Number.isInteger(ans)) {
+          q.genre = '⚔️ [영웅 · 농도] 복합 혼합 후 수분 증발';
+          q.q = `[${q.genre}] ${pA}% 소금물 ${w}g과 ${pB}% 소금물 ${w}g을 완전히 섞은 뒤, 물 ${evap}g을 증발시켰다. 최종 소금물의 농도(%)는?`;
+          q.ans = String(ans);
+          q.win = `⚔️ 소금의 총량을 끝까지 추적해 최종 농도 ${ans}%를 맞혔습니다!`;
+          q.lose = `💢 증발 후 전체 질량 변화를 놓쳤습니다! 정답은 ${ans}%입니다.`;
+        } else {
+          const n = 5 + (k % 4), ansC = n * (n - 1) * (n - 2) / 6 - 1;
+          q.genre = '⚔️ [영웅 · 경우의수] 여사건 조합';
+          q.q = `[${q.genre}] 서로 다른 ${n}명 중 3명의 대표를 뽑되, 특정한 3인방이 모두 함께 뽑히는 경우만 제외한다. 가능한 경우의 수는?`;
+          q.ans = String(ansC);
+          q.win = `⚔️ 여사건 정밀 계산 ${ansC}가지! 영웅 퀘스트 돌파!`;
+          q.lose = `💢 조합 계산 오차! 정답은 ${ansC}입니다.`;
+        }
+      } else if (sub === 3) {
+        const v1 = 60, v2 = 40, d = 120 * (1 + (k % 3));
+        const t1 = d / v1, t2 = d / v2, avg = Math.round((2 * d) / (t1 + t2));
+        q.genre = '⚔️ [영웅 · 속력] 왕복 조화평균 속력';
+        q.q = `[${q.genre}] 전장을 향해 갈 때는 시속 ${v1}km로 ${d}km를 달리고, 돌아올 때는 같은 거리를 시속 ${v2}km로 달렸다. 왕복 전체 평균 속력(km/h)은?`;
+        q.ans = String(avg);
+        q.win = `⚔️ 산술평균(50)의 함정을 피하고 조화평균 ${avg}km/h를 정확히 계산했습니다!`;
+        q.lose = `💢 산술평균 함정에 빠졌군요! 전체 거리÷전체 시간 = ${avg}km/h입니다.`;
+      } else {
+        const total = 30 + (k % 4) * 10, a = 18 + (k % 5) * 2, b = 15 + (k % 4) * 3, both = 8 + (k % 4);
+        const neither = total - (a + b - both);
+        q.genre = '⚔️ [영웅 · 집합] 포함·배제 원리';
+        q.q = `[${q.genre}] 정예 부대 ${total}명 중 검술 훈련 이수자가 ${a}명, 마법 훈련 이수자가 ${b}명, 둘 다 이수한 자가 ${both}명이다. 두 훈련 중 어느 것도 이수하지 않은 인원은?`;
+        q.ans = String(neither);
+        q.win = `⚔️ |A∪B| 차집합까지 빈틈없이 계산해 ${neither}명 적중!`;
+        q.lose = `💢 중복 인원 처리를 놓쳤습니다! 정답은 ${neither}명입니다.`;
+      }
+    } else if (t === '전설') {
+      const k = lIdx++;
+      const sub = k % 5;
+      if (sub === 0) {
+        const c = 1 + (k % 3), diff = 2 * (1 + (Math.floor(k / 3) % 3));
+        // f'(x) = 3c * x * (x - diff) = 3c x^2 - 3c*diff x => f(x) = c x^3 - (3/2)c*diff x^2 + 5
+        const bCoeff = (3 * c * diff) / 2;
+        const gap = Math.round(c * (diff ** 3) / 2);
+        q.genre = '🌟 [전설 · 미적분] 삼차함수 극댓값−극솟값';
+        q.q = `[${q.genre}] 삼차함수 f(x) = ${c}x³ - ${bCoeff}x² + 7 의 극댓값과 극솟값의 차 (극댓값 − 극솟값)를 구하시오.`;
+        q.ans = String(gap);
+        q.win = `🌟 도함수의 두 근을 찾아 극대·극소 차 ${gap}을 완벽히 계산했습니다!`;
+        q.lose = `🔥 극값 계산이 빗나갔습니다! 정답은 ${gap}입니다.`;
+      } else if (sub === 1) {
+        const a = 1 + (k % 3), b = 1 + (Math.floor(k / 3) % 2);
+        // ∫_0^a 6x(x^2 + b)^2 dx = [(x^2 + b)^3]_0^a = (a^2 + b)^3 - b^3
+        const ans = ((a * a + b) ** 3) - (b ** 3);
+        q.genre = '🌟 [전설 · 적분] 치환적분 정적분';
+        q.q = `[${q.genre}] 정적분 ∫₀^${a} 6x(x² + ${b})² dx 의 값을 구하시오. (u = x² + ${b} 치환적분)`;
+        q.ans = String(ans);
+        q.win = `🌟 치환적분 구간 변환까지 한 치의 오차 없이 ${ans} 돌파!`;
+        q.lose = `🔥 치환 후 적분 구간이나 계수를 놓쳤습니다! 정답은 ${ans}입니다.`;
+      } else if (sub === 2) {
+        const n = 2 * (2 + (k % 5));
+        // (1+i)^n : n=4m -> (-4)^m, n=4m+2 -> 2i*(-4)^m 등, 짝수 제곱 중 실수만 나오도록 n = 4 * m (m=1,2,3)
+        const m = 1 + (k % 3), exp = 4 * m, ans = (-4) ** m;
+        q.genre = '🌟 [전설 · 복소수] 드무아브르 · (1+i)^n';
+        q.q = `[${q.genre}] 허수단위 i (i² = -1)에 대하여 복소수 (1 + i)^${exp} 의 실수 값을 구하시오.`;
+        q.ans = String(ans);
+        q.win = `🌟 (1+i)² = 2i 를 이용한 거듭제곱 압축! 정답 ${ans}!`;
+        q.lose = `🔥 부호와 거듭제곱 지수를 다시 확인하세요! 정답은 ${ans}입니다.`;
+      } else if (sub === 3) {
+        const n = 8 + (k % 7) * 2;
+        // ∑_{k=1}^{n} 1/(k(k+1)) = n/(n+1) -> 분자+분모 합 대신 정확한 분수 또는 120 * ∑ 형태로 정수 출제
+        const mult = (n + 1) * (2 + (k % 3)), ans = mult * n / (n + 1);
+        q.genre = '🌟 [전설 · 급수] 부분분수 망원급수';
+        q.q = `[${q.genre}] 수열의 합 S = ∑(k=1→${n}) 1 / {k(k + 1)} 에 대하여 ${mult} × S 의 값을 구하시오.`;
+        q.ans = String(ans);
+        q.win = `🌟 부분분수 소거 후 ${mult} × ${n}/${n+1} = ${ans} 적중!`;
+        q.lose = `🔥 망원급수 소거 항을 놓쳤습니다! 정답은 ${ans}입니다.`;
+      } else {
+        const a1 = 2 + (k % 3), a2 = -1 - (k % 2), a3 = 3 + (k % 4);
+        const b1 = 1 + (k % 4), b2 = 2 + (k % 3), b3 = 2;
+        const dot = a1 * b1 + a2 * b2 + a3 * b3;
+        const normA2 = a1 * a1 + a2 * a2 + a3 * a3;
+        const ans = dot + normA2;
+        q.genre = '🌟 [전설 · 공간벡터] 내적과 크기 제곱';
+        q.q = `[${q.genre}] 공간벡터 a = (${a1}, ${a2}, ${a3}), b = (${b1}, ${b2}, ${b3}) 에 대하여 |a|² + (a · b) 의 값을 구하시오.`;
+        q.ans = String(ans);
+        q.win = `🌟 공간벡터의 내적과 노름 제곱을 합산해 ${ans} 완파!`;
+        q.lose = `🔥 벡터 성분 곱의 부호를 다시 확인하세요! 정답은 ${ans}입니다.`;
+      }
+    } else if (t === '신화') {
+      const k = mIdx++;
+      const sub = k % 5;
+      if (sub === 0) {
+        // 3x3 상삼각/대칭 혼합 행렬식
+        const a = 2 + (k % 3), b = 1 + (k % 2), c = 3, d = 1 + (Math.floor(k / 3) % 3), e = 2, f = 4 + (k % 3), g = 1, h = 2, p = 3 + (k % 2);
+        const det = a * (e * p - f * h) - b * (d * p - f * g) + c * (d * h - e * g);
+        q.genre = '👑 [신화 · 대학 선형대수] 3×3 행렬식 det(A)';
+        q.q = `[${q.genre}] 3×3 행렬 A = [[${a}, ${b}, ${c}], [${d}, ${e}, ${f}], [${g}, ${h}, ${p}]] 의 행렬식 det(A) 를 여인수 전개로 구하시오.`;
+        q.ans = String(det);
+        q.win = `👑 3×3 행렬식 det(A) = ${det}! 진정한 대학수학 정복자입니다!`;
+        q.lose = `💀 여인수 부호(-, +, -)에서 흔들렸습니다! 정답은 ${det}입니다.`;
+      } else if (sub === 1) {
+        // 2x2 행렬 고유값 제곱의 합: λ1^2 + λ2^2 = (tr(A))^2 - 2*det(A)
+        const a = 3 + (k % 4), b = 2 + (k % 3), c = 1 + (k % 2), d = 4 + (Math.floor(k / 4) % 3);
+        const tr = a + d, det = a * d - b * c, ans = tr * tr - 2 * det;
+        q.genre = '👑 [신화 · 대학 선형대수] 고유값 제곱합 λ₁² + λ₂²';
+        q.q = `[${q.genre}] 2×2 행렬 A = [[${a}, ${b}], [${c}, ${d}]] 의 두 고유값 λ₁, λ₂ 에 대하여 λ₁² + λ₂² 의 값을 구하시오.`;
+        q.ans = String(ans);
+        q.win = `👑 tr(A)² - 2det(A) = ${tr}² - 2(${det}) = ${ans}! 압도적 수리력!`;
+        q.lose = `💀 고유방정식 또는 대각합 성질을 놓쳤습니다! 정답은 ${ans}입니다.`;
+      } else if (sub === 2) {
+        // 헤세 행렬식 D = f_xx * f_yy - (f_xy)^2 at (1, 1)
+        const a = 2 + (k % 3), b = 1 + (k % 4), c = 3 + (Math.floor(k / 3) % 3);
+        // f(x,y) = a x^3 + b x y + c y^2 => f_xx(1,1)=6a, f_yy(1,1)=2c, f_xy=b => D = 12ac - b^2
+        const D = 12 * a * c - b * b;
+        q.genre = '👑 [신화 · 대학 다변수미적분] 헤세 행렬식(Hessian)';
+        q.q = `[${q.genre}] 이변수 함수 f(x, y) = ${a}x³ + ${b}xy + ${c}y² 에 대하여 점 (1, 1)에서의 헤세 행렬식 D = f_xx·f_yy − (f_xy)² 의 값은?`;
+        q.ans = String(D);
+        q.win = `👑 2계 편도함수와 헤세 행렬식 D = ${D} 완벽 계산!`;
+        q.lose = `💀 2계 편미분 계수를 놓쳤습니다! 정답은 ${D}입니다.`;
+      } else if (sub === 3) {
+        // 중국인의 나머지 정리(CRT): x ≡ r1 (mod 5), x ≡ r2 (mod 7) 최소 양의 정수
+        const r1 = 1 + (k % 4), r2 = 2 + (Math.floor(k / 4) % 5);
+        let x = 1;
+        while (x % 5 !== r1 || x % 7 !== r2) x++;
+        q.genre = '👑 [신화 · 대학 정수론] 중국인의 나머지 정리(CRT)';
+        q.q = `[${q.genre}] 연립 합동식 x ≡ ${r1} (mod 5), x ≡ ${r2} (mod 7) 을 동시에 만족하는 가장 작은 양의 정수 x를 구하시오.`;
+        q.ans = String(x);
+        q.win = `👑 모듈러 역원까지 뚫어낸 CRT 정복! 최소 양의 정수 x = ${x}!`;
+        q.lose = `💀 합동식 해 탐색이 어긋났습니다! 정답은 ${x}입니다.`;
+      } else {
+        // 수리통계: Var(2X - Y) = 4Var(X) + Var(Y) - 4Cov(X,Y)
+        const vx = 4 + (k % 4), vy = 5 + (Math.floor(k / 4) % 4), cov = 1 + (k % 3);
+        const ans = 4 * vx + vy - 4 * cov;
+        q.genre = '👑 [신화 · 대학 수리통계] 공분산과 선형결합 분산';
+        q.q = `[${q.genre}] 두 확률변수 X, Y에 대하여 Var(X)=${vx}, Var(Y)=${vy}, Cov(X,Y)=${cov} 일 때, Var(2X − Y) 의 값을 구하시오.`;
+        q.ans = String(ans);
+        q.win = `👑 4Var(X) + Var(Y) − 4Cov(X,Y) = ${ans}! 수리통계 완전 정복!`;
+        q.lose = `💀 공분산 계수 부호(−4Cov)를 놓쳤습니다! 정답은 ${ans}입니다.`;
+      }
+    }
+  }
   return list;
 })();
 let fqCurrent=null;
