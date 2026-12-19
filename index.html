@@ -294,8 +294,17 @@ th{color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.
       <div class="fantasy-q" id="fqText">마력 주문을 불러오는 중...</div>
       <div class="fantasy-ans-row">
         <input id="fqInput" placeholder="정답 입력 (예: 100, 100명, 100kg, 3/2)" onkeydown="if(event.key==='Enter')submitFantasy()">
-        <button type="button" onclick="submitFantasy()">⚔️ 마법 주문 시전</button>
+        <button type="button" id="fqSubmitBtn" onclick="submitFantasy()">⚔️ 마법 주문 시전</button>
         <button type="button" id="fqRerollBtn" class="ghost" style="margin:0" onclick="rerollFantasy()">🎲 다른 문제 소환 (무료 10/10)</button>
+      </div>
+      <div style="margin-top:12px;padding-top:12px;border-top:1px dashed #c4b5fd">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <label for="fqProofFile" style="margin:0;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:9px;background:#fff;border:1px solid #c4b5fd;color:#5b21b6;font-size:12.5px;font-weight:700">📸 풀이과정 사진 첨부 (논리성 가점)</label>
+          <input id="fqProofFile" type="file" accept="image/*" style="display:none" onchange="onFqProofPick(this.files[0])">
+          <span id="fqProofStatus" class="small">첨부 시 직관 축약·비약 없이 모든 중간 풀이가 드러날수록 최대 2배 점수!</span>
+          <button type="button" id="fqProofClear" class="ghost" style="display:none;margin:0;padding:5px 10px;min-height:30px;font-size:12px" onclick="clearFqProof()">첨부 취소</button>
+        </div>
+        <img id="fqProofPreview" alt="풀이 사진 미리보기" style="display:none;margin-top:8px;max-height:140px;border-radius:10px;border:1px solid #c4b5fd">
       </div>
     </div>
   </section>
@@ -313,8 +322,8 @@ th{color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.
     </div>
     <div style="overflow-x:auto">
       <table>
-        <thead><tr><th style="width:68px">순위</th><th>도전자</th><th style="width:110px">최고 연속 정답</th><th style="width:105px">지급 보상</th><th style="width:130px">달성 일시</th></tr></thead>
-        <tbody id="questRankList"><tr><td colspan="5" class="small">랭킹을 불러오는 중...</td></tr></tbody>
+        <thead><tr><th style="width:68px">순위</th><th>도전자</th><th style="width:110px">최고 점수</th><th style="width:90px">연속 정답</th><th style="width:95px">지급 보상</th><th style="width:125px">달성 일시</th></tr></thead>
+        <tbody id="questRankList"><tr><td colspan="6" class="small">랭킹을 불러오는 중...</td></tr></tbody>
       </table>
     </div>
     <div class="pager noprint" id="questRankPager" style="display:none">
@@ -389,7 +398,8 @@ async function loadQuestRankings(){
   if(badge){
     if(currentUser){
       const best=Number(res.my_best_streak||0);
-      badge.textContent=res.my_rank?`내 최고 기록: ${best}연승 (현재 ${res.my_rank}위)`:`내 최고 기록: ${best}연승 (100위권 도전 중)`;
+      const bestScore=Number(res.my_best_score||0);
+      badge.textContent=res.my_rank?`내 최고 기록: ${bestScore}점 (${best}연승 · 현재 ${res.my_rank}위)`:`내 최고 기록: ${bestScore}점 (${best}연승 · 100위권 도전 중)`;
     }else{
       badge.textContent='로그인 시 최고 연속 정답이 자동 등록됩니다.';
     }
@@ -406,7 +416,7 @@ function renderQuestRankings(){
   const pager=document.getElementById('questRankPager');
   if(!tb)return;
   if(!questRankings.length){
-    tb.innerHTML='<tr><td colspan="5" class="small">아직 기록이 없습니다. 첫 번째 1위 도전자가 되어 보세요!</td></tr>';
+    tb.innerHTML='<tr><td colspan="6" class="small">아직 기록이 없습니다. 첫 번째 1위 도전자가 되어 보세요!</td></tr>';
     if(pager)pager.style.display='none';
     return;
   }
@@ -420,7 +430,7 @@ function renderQuestRankings(){
     const label=r.display_name&&r.display_name!==r.username?`${esc(r.display_name)} (@${esc(r.username)})`:`@${esc(r.username)}`;
     const rew=Number(r.reward_tokens||0);
     const rewHtml=rew>0?`<span class="tag" style="background:${r.rank===1?'#fef3c7;color:#92400e':(r.rank<=3?'#dbeafe;color:#1e40af':'#ecfdf5;color:#065f46')}">+${rew}토큰</span>`:'<span class="small">-</span>';
-    return `<tr style="${rowStyle}"><td><b>${medal}</b></td><td>${label}${isMe?' <span class="tag" style="background:#d1fae5;color:#065f46">나</span>':''}</td><td><b>🔥 ${r.best_streak}연속</b></td><td>${rewHtml}</td><td class="small">${esc(r.updated_at||'-')}</td></tr>`;
+    return `<tr style="${rowStyle}"><td><b>${medal}</b></td><td>${label}${isMe?' <span class="tag" style="background:#d1fae5;color:#065f46">나</span>':''}</td><td><b>🏆 ${Number(r.best_score||0).toLocaleString()}점</b></td><td>🔥 ${r.best_streak}연속</td><td>${rewHtml}</td><td class="small">${esc(r.updated_at||'-')}</td></tr>`;
   }).join('');
   if(pager){
     pager.style.display=totalPages>1?'flex':'none';
@@ -432,9 +442,9 @@ function renderQuestRankings(){
     if(nBtn)nBtn.disabled=questRankPage>=totalPages;
   }
 }
-async function syncBestStreak(streak){
-  if(!currentUser||!streak)return;
-  const res=await api('api/quest/streak',{method:'POST',body:JSON.stringify({streak})});
+async function syncBestStreak(streak,score){
+  if(!currentUser||(!streak&&!score))return;
+  const res=await api('api/quest/streak',{method:'POST',body:JSON.stringify({streak,score})});
   if(res&&res.ok&&res.updated)loadQuestRankings();
 }
 async function refreshMe(){
@@ -535,7 +545,8 @@ function triggerInactivityDeath(){
   if(!fqUnlocked)return;
   fqUnlocked=false;
   lastAnalyzedConcept='';
-  fqSolved=0;fqStreak=0;fqHp=100;
+  fqSolved=0;fqStreak=0;fqScore=0;fqHp=100;
+  clearFqProof();
   localStorage.removeItem('odap_fq_unlocked');
   saveFantasyState();
   if(fantasyResult){fantasyResult.className='fantasy-result';fantasyResult.textContent='';}
@@ -1075,11 +1086,13 @@ const FANTASY_1000=(()=>{
 let fqCurrent=null;
 let fqSolved=Number(localStorage.getItem('odap_fq_solved')||'0')||0;
 let fqStreak=Number(localStorage.getItem('odap_fq_streak')||'0')||0;
+let fqScore=Number(localStorage.getItem('odap_fq_score')||'0')||0;
 let fqHp=localStorage.getItem('odap_fq_hp')===null?100:Math.max(0,Math.min(100,Number(localStorage.getItem('odap_fq_hp'))||0));
 if(fqHp<=0)fqHp=100;
 function saveFantasyState(){
   localStorage.setItem('odap_fq_solved',String(fqSolved));
   localStorage.setItem('odap_fq_streak',String(fqStreak));
+  localStorage.setItem('odap_fq_score',String(fqScore));
   localStorage.setItem('odap_fq_hp',String(fqHp));
 }
 function renderFantasyHp(){
@@ -1159,7 +1172,7 @@ function pickRandomFantasy(excludeId){
   const prefix=matched&&lastAnalyzedConcept&&pool.every(q=>matched.includes(q))?`🎯 '${lastAnalyzedConcept}' 유사 배정 · `:'';
   fqTag.innerHTML=`<span class="tier-badge tier-${tier}">${tIcon} ${tier}</span>${prefix}퀘스트 #${fqCurrent.id}/1000 · ${esc(fqCurrent.genre)}`;
   fqText.textContent=fqCurrent.q;
-  fqStats.textContent=`🔥 연속 정답 ${fqStreak}회`;
+  fqStats.textContent=`🏆 점수 ${fqScore.toLocaleString()}점 · 🔥 연속 정답 ${fqStreak}회`;
   renderFantasyHp();
   updateRerollBtnLabel();
   fqInput.value='';
@@ -1352,7 +1365,38 @@ function isFantasyAnswerCorrect(rawInput,expectedAns,questionText){
   }
   return false;
 }
-function submitFantasy(){
+const TIER_POINTS={일반:100,희귀:150,영웅:250,전설:400,신화:700};
+let fqProofDataUrl='';
+function onFqProofPick(file){
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=()=>{
+    const img=new Image();
+    img.onload=()=>{
+      const scale=Math.min(1,900/img.width);
+      const c=document.createElement('canvas');
+      c.width=Math.round(img.width*scale);c.height=Math.round(img.height*scale);
+      c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+      fqProofDataUrl=c.toDataURL('image/jpeg',0.82);
+      const pv=document.getElementById('fqProofPreview');
+      const st=document.getElementById('fqProofStatus');
+      const cl=document.getElementById('fqProofClear');
+      if(pv){pv.src=fqProofDataUrl;pv.style.display='block';}
+      if(st)st.textContent='✅ 풀이 사진 첨부됨 (정답 시 엄격 논리 채점 후 가점 부여)';
+      if(cl)cl.style.display='inline-block';
+    };
+    img.src=reader.result;
+  };
+  reader.readAsDataURL(file);
+}
+function clearFqProof(){
+  fqProofDataUrl='';
+  const f=document.getElementById('fqProofFile');if(f)f.value='';
+  const pv=document.getElementById('fqProofPreview');if(pv){pv.style.display='none';pv.src='';}
+  const st=document.getElementById('fqProofStatus');if(st)st.textContent='첨부 시 직관 축약·비약 없이 모든 중간 풀이가 드러날수록 최대 2배 점수!';
+  const cl=document.getElementById('fqProofClear');if(cl)cl.style.display='none';
+}
+async function submitFantasy(){
   if(!fqCurrent)return;
   if(!currentUser && fqStreak>=GUEST_MAX_STREAK){
     fantasyResult.className='fantasy-result bad';
@@ -1364,10 +1408,30 @@ function submitFantasy(){
   const ok=isFantasyAnswerCorrect(raw,fqCurrent.ans,fqCurrent.q);
   if(ok){
     fqSolved+=1;fqStreak+=1;
+    const tier=getFantasyTier(fqCurrent);
+    const basePts=TIER_POINTS[tier]||100;
+    let bonusPts=0;
+    let proofHtml='';
+    if(fqProofDataUrl){
+      const sBtn=document.getElementById('fqSubmitBtn');
+      if(sBtn){sBtn.disabled=true;sBtn.textContent='⏳ 풀이 논리성 채점 중...';}
+      const gr=await api('api/quest/grade-proof',{method:'POST',body:JSON.stringify({photo:fqProofDataUrl,question:fqCurrent.q,answer:fqCurrent.ans})});
+      if(sBtn){sBtn.disabled=false;sBtn.textContent='⚔️ 마법 주문 시전';}
+      if(gr&&gr.ok){
+        const ps=Number(gr.proof_score||0);
+        bonusPts=Math.round(ps*(basePts/100));
+        proofHtml=`<div class="small" style="margin-top:6px;padding:8px 10px;border-radius:8px;background:#fff;border:1px solid #a7f3d0">📐 <b>풀이 논리성 엄격 채점: ${ps}/100점 → 가점 +${bonusPts}점!</b><br>${esc(gr.critique||'')}</div>`;
+      }else{
+        proofHtml=`<div class="small" style="margin-top:6px;color:#b45309">⚠️ 풀이 사진 채점 실패 (${esc((gr&&gr.error)||'네트워크 오류')}) — 기본 점수만 반영되었습니다.</div>`;
+      }
+      clearFqProof();
+    }
+    const gained=basePts+bonusPts;
+    fqScore+=gained;
     saveFantasyState();
-    syncBestStreak(fqStreak);
+    syncBestStreak(fqStreak,fqScore);
     fantasyResult.className='fantasy-result ok';
-    fantasyResult.innerHTML=`<b>🎉 [퀘스트 #${fqCurrent.id} 대성공!]</b> ${esc(fqCurrent.win)}<br><span class="small">입력: <b>${esc(raw)}</b> · 정답 인정! · 새로운 랜덤 퀘스트가 아래에 즉시 소환되었습니다.</span>`;
+    fantasyResult.innerHTML=`<b>🎉 [퀘스트 #${fqCurrent.id} 대성공! +${gained}점]</b> ${esc(fqCurrent.win)}<br><span class="small">입력: <b>${esc(raw)}</b> · 기본 ${basePts}점${bonusPts?` + 풀이 가점 ${bonusPts}점`:''} · 현재 누적 <b>${fqScore.toLocaleString()}점</b></span>${proofHtml}`;
   }else{
     fqStreak=0;
     fqHp=Math.max(0,fqHp-10);
@@ -1384,10 +1448,11 @@ function submitFantasy(){
     const detailLine=`<div class="small" style="margin-top:6px;line-height:1.55">• <b>직전 문제:</b> ${esc(fqCurrent.q)}<br>• <b>내 입력:</b> ${esc(raw)} → <b>실제 정답:</b> ${esc(fqCurrent.ans)}${expUnit?' ('+esc(expUnit)+')':''}<br>• <b>실패 원인:</b> ${reasonHint}</div>`;
     if(fqHp<=0){
       const lostMsg=fqCurrent.lose;
-      fqSolved=0;fqStreak=0;fqHp=100;
+      fqSolved=0;fqStreak=0;fqScore=0;fqHp=100;
+      clearFqProof();
       saveFantasyState();
       fantasyResult.className='fantasy-result bad';
-      fantasyResult.innerHTML=`<b>💀 [HP 0 · 마력 고갈!]</b> ${esc(lostMsg)}${detailLine}<div style="margin-top:6px"><b>체력이 0이 되어 모든 기록(누적 해결·연속 성공)이 초기화되었습니다!</b> HP 100으로 1회차부터 다시 도전합니다.</div>`;
+      fantasyResult.innerHTML=`<b>💀 [HP 0 · 마력 고갈!]</b> ${esc(lostMsg)}${detailLine}<div style="margin-top:6px"><b>체력이 0이 되어 모든 기록(누적 점수·연속 성공)이 초기화되었습니다!</b> HP 100으로 1회차부터 다시 도전합니다.</div>`;
     }else{
       saveFantasyState();
       fantasyResult.className='fantasy-result bad';
@@ -1396,7 +1461,7 @@ function submitFantasy(){
   }
   pickRandomFantasy(fqCurrent.id);
 }
-fqSolved=0;fqStreak=0;fqHp=100;
+fqSolved=0;fqStreak=0;fqScore=0;fqHp=100;
 localStorage.removeItem('odap_fq_unlocked');
 saveFantasyState();
 pickRandomFantasy(null);
