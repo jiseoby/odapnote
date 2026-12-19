@@ -923,25 +923,30 @@ const FANTASY_1000=(()=>{
     const v=30+(i%8)*10, t=2+(Math.floor(i/8)%5), dist=v*t;
     list.push({id:list.length+1,genre:'회귀자(Regressor) 퀘스트',q:`회귀자(Regressor) ${(i%7)+2}회차! 마왕성(魔王城)까지 ${dist}km, 비공정 마도선(Airship)이 시속 ${v}km로 날아간다. 도착까지 걸리는 시간(시간)은?`,ans:String(t),win:`⏳ 회귀의 시계(Chronos)가 딱 맞았습니다! ${t}시간 만에 선제타격 성공!`,lose:`🕰️ 앗, ${t}시간인데 마왕(Demon King)이 이미 커피를 마시고 기다립니다!`});
   }
-  // 201~240: [판타지] 정령왕 계약 (등비)
+  // 201~240: [전설 · 고등심화] 정령왕 계약 (무한등비급수)
   for(let i=0;i<40;i++){
-    const start=1+(i%6), r=2+(i%2), step=2+(Math.floor(i/6)%4), ans=start*(r**step);
-    list.push({id:list.length+1,genre:'정령왕(Spirit King) 계약',q:`정령왕(Spirit King)이 매 분마다 마나(Mana)를 ${r}배씩 불려 준다. 처음 마나가 ${start}일 때 ${step}분 뒤 마나는?`,ans:String(ans),win:`🌪️ 정령왕이 왕관을 기울입니다! "등비수열을 꿰뚫었군! 마나 ${ans} 개방!"`,lose:`🍃 바람이 흩어졌습니다. "${start}×${r}^${step} = ${ans}이라네, 소환사(Summoner)여!"`});
+    const rDen=[2,3,4,5][i%4], a=(1+(i%6))*(rDen-1), ans=a*rDen/(rDen-1);
+    list.push({id:list.length+1,genre:'정령왕(Spirit King) 계약 · 무한급수',q:`정령왕(Spirit King)이 매 분마다 직전 마나의 1/${rDen}배씩 영원히 공급한다. 첫 항이 ${a}일 때 무한등비급수 ∑(n=0→∞) ${a}·(1/${rDen})ⁿ 의 극한 합은?`,ans:String(ans),win:`🌪️ 정령왕이 왕관을 기울입니다! "무한급수의 수렴값 ${ans}을 꿰뚫었군!"`,lose:`🍃 마나가 발산할 뻔했습니다. "a/(1-r) = ${a}/(1-1/${rDen}) = ${ans}이라네!"`});
   }
-  // 241~280: [판타지] 오크 공성전 포물선
+  // 241~280: [전설 · 고등심화] 공성전 포물선 적분
   for(let i=0;i<40;i++){
-    const h=1+(i%9), k=16+((i*3)%45), ans=k;
-    list.push({id:list.length+1,genre:'공성전(攻城戰) 방어',q:`오크(Orc) 투석기(Catapult) 화염탄(Fireball)의 높이 h(t) = -(t - ${h})² + ${k} (m)일 때 도달하는 최대 높이(m)는?`,ans:String(k),win:`🛡️ 대마법사의 배리어(Barrier)가 정확히 ${k}m 상공에서 화염탄을 막아냈습니다!`,lose:`🔥 콰앙! 성벽 깃발이 그을렸습니다! "꼭짓점 ${k}m였소!"`});
+    const c=1+(i%4), d=1+(Math.floor(i/4)%5), b=1+(i%3), ans=c*(b**3)+d*(b**2);
+    list.push({id:list.length+1,genre:'공성전(攻城戰) · 정적분',q:`화염탄(Fireball) 궤적 f(x) = ${3*c}x² + ${2*d}x 가 x = 0부터 x = ${b}까지 쓸고 지나간 마력 총량 ∫₀^${b} (${3*c}x² + ${2*d}x) dx 는?`,ans:String(ans),win:`🛡️ 대마법사의 배리어가 정적분 넓이 ${ans}을 완벽히 상쇄했습니다!`,lose:`🔥 콰앙! 성벽 깃발이 그을렸습니다! "원시함수 [${c}x³ + ${d}x²]₀^${b} = ${ans}이었소!"`});
   }
   // 281~320: [판타지] 검성 무기고 (합차)
   for(let i=0;i<40;i++){
     const [w1,w2]=weapons[i%10], diff=2+(i%9)*2, small=6+(i%12), sum=small*2+diff, big=small+diff;
     list.push({id:list.length+1,genre:'검성(劍聖) 무기고',q:`쌍병기 '${w1}'과 '${w2}'의 공격력(ATK) 합은 ${sum}, ${w1}이 ${w2}보다 ${diff}만큼 더 강하다. '${w1}'의 공격력은?`,ans:String(big),win:`⚡ 검성(Sword Saint)이 경의를 표합니다! "${w1}의 진가(${big})를 단번에 알아보았군!"`,lose:`🗡️ 팅! 검날이 엇갈렸습니다. "${w1}은 ${big}이오!"`});
   }
-  // 321~360: [판타지] 10서클 결계 근과 계수
+  // 321~360: [신화 · 대학수학] 10서클 다변수 편미분 · 이중적분
   for(let i=0;i<40;i++){
-    const r1=1+(i%8), r2=2+(Math.floor(i/8)%7)+(i%3), b=-(r1+r2), c=r1*r2, sum=r1+r2;
-    list.push({id:list.length+1,genre:'10서클 결계(結界)',q:`고대 마도서(Grimoire) 결계식 x² ${b}x + ${c} = 0 의 두 마법 열쇠(Key) α, β에 대하여 α + β의 값은?`,ans:String(sum),win:`🔮 고대 마도서가 10서클의 인장(Seal)을 새겼습니다! "완벽하오! (정답: ${sum})"`,lose:`🌀 결계(結界)가 빙글빙글 돕니다! "근과 계수로 ${sum}이지 않소!"`});
+    if(i%2===0){
+      const a=1+(i%4), b=1+(Math.floor(i/4)%4), p=1+(i%3), q=2+(i%3), ans=2*a*p*q+b;
+      list.push({id:list.length+1,genre:'[대학수학] 10서클 편미분(Partial Derivative)',q:`다변수 마력장 f(x, y) = ${a}x²y + ${b}x + y³ 에서 점 (${p}, ${q})에서의 x에 대한 편미분계수 ∂f/∂x(${p}, ${q}) 의 값은?`,ans:String(ans),win:`🔮 고대 마도서가 10서클 편미분 인장을 새겼습니다! "∂f/∂x = ${2*a}xy + ${b} → ${ans}, 완벽하오!"`,lose:`🌀 마력장이 뒤틀렸습니다! "y를 상수 취급해 미분하면 ${2*a}·${p}·${q} + ${b} = ${ans}이지 않소!"`});
+    }else{
+      const a=1+(i%3), b=1+(Math.floor(i/3)%3), c=2+(i%4), ans=c*a*b*(a+b)/2;
+      list.push({id:list.length+1,genre:'[대학수학] 10서클 이중적분(Double Integral)',q:`결계 영역 R = [0, ${a}] × [0, ${b}] 위에서 마력 밀도 ${c}(x + y)의 이중적분 ∬_R ${c}(x + y) dA 의 값은?`,ans:String(ans),win:`🌌 아공간 결계의 부피 ${ans}을 단숨에 계산했습니다! 대마법사의 경지!`,lose:`🌀 적분 순서가 꼬였습니다! "답은 ${ans}이오!"`});
+    }
   }
   // 361~400: [판타지] S급 미궁 경로의 수
   for(let i=0;i<40;i++){
@@ -992,40 +997,50 @@ const FANTASY_1000=(()=>{
     const cycle=4+(i%5), step=15+(i%25), rem=step%cycle===0?cycle:step%cycle;
     list.push({id:list.length+1,genre:'무협(武俠) · 개방(丐幫) 타구진',q:`개방(丐幫)의 타구봉법(打狗棒法)은 1식부터 ${cycle}식까지 순서대로 반복된다. 제${step}번째 타격은 몇 식일까?`,ans:String(rem),win:`🥢 개방 방주가 술병을 흔들며 호탕하게 웃습니다! "크하하! 제${rem}식을 정확히 막아냈군!"`,lose:`🐶 앗, 타구봉에 정강이를 맞았습니다! "${step}을 ${cycle}로 나눈 나머지 제${rem}식이었소!"`});
   }
-  // 721~760: [선협] 단전 기해 돌파 (지수·거듭제곱)
+  // 721~760: [전설 · 고등심화] 단전 기해 돌파 (미분계수)
   for(let i=0;i<40;i++){
-    const base=2+(i%3), k=3+(i%4), val=base**k, realm=realms[i%8];
-    list.push({id:list.length+1,genre:`선협(仙俠) · ${realm}`,q:`${realm} 경지에 오르려면 영기(靈氣) 총량이 ${base}^x = ${val} 을 만족해야 한다. 필요한 선근(仙根) 지수 x는?`,ans:String(k),win:`🌌 자색 선기(仙氣)가 구천(九天)을 뚫고 올라갑니다! "${realm} 완벽 돌파! (x = ${k})"`,lose:`☁️ 천지영기가 흩어집니다! "${base}를 ${k}번 곱해야 ${val}이 되지 않소!"`});
+    const a=1+(i%4), b=1+(Math.floor(i/4)%5), p=1+(i%4), realm=realms[i%8], ans=3*a*p*p+2*b*p;
+    list.push({id:list.length+1,genre:`선협(仙俠) · ${realm} · 미분`,q:`${realm} 경지의 영기(靈氣) 곡선 f(x) = ${a}x³ + ${b}x² 에서 x = ${p}일 때 순간 변화율 f'(${p})는?`,ans:String(ans),win:`🌌 자색 선기(仙氣)가 구천을 뚫고 올라갑니다! "${realm} 완벽 돌파! (f'(${p}) = ${ans})"`,lose:`☁️ 천지영기가 흩어집니다! "f'(x) = ${3*a}x² + ${2*b}x 에 x=${p} 대입 → ${ans}!"`});
   }
   // 761~800: [선협] 선계 영약 연단술 (연립일차방정식)
   for(let i=0;i<40;i++){
     const x=2+(i%6), y=1+(Math.floor(i/6)%5), s=x+y, val=2*x+y;
     list.push({id:list.length+1,genre:'선협(仙俠) · 연단술(煉丹術)',q:`구품 금단(九品金丹)을 빚기 위해 천년삼(千年蔘) x뿌리와 불사초(不死草) y잎을 합쳐 ${s}개, 2x + y = ${val}이 되게 넣어야 한다. 천년삼 x는 몇 뿌리인가?`,ans:String(x),win:`🏺 약로(藥爐)에서 오색 서광이 뿜어져 나옵니다! "선계의 연단 대가(大家)로다! 천년삼 ${x}뿌리!"`,lose:`💨 단약(丹藥)이 재로 변했습니다! "두 식을 빼면 x = ${x}뿌리였소!"`});
   }
-  // 801~840: [선협] 천겁 뇌전 도과 (이차방정식 판별식/중근)
+  // 801~840: [신화 · 대학수학] 천겁 뇌전 (선형대수 행렬식·고유값)
   for(let i=0;i<40;i++){
-    const m=2+(i%9), c=m*m;
-    list.push({id:list.length+1,genre:'선협(仙俠) · 천겁(天劫) 도과',q:`아홉 겹 구천뢰(九天雷)를 한 점으로 모으는 호신진(護身陣) 방정식 x² - ${2*m}x + k = 0 이 오직 하나의 중근(重根)을 가져야 천겁을 막는다. 상수 k는?`,ans:String(c),win:`⚡ 콰르르릉—! 하늘의 천겁이 단 한 점의 중근(${c})에 막혀 산산조각 났습니다! 반선(半仙) 승천 성공!`,lose:`🌩️ 벼락을 정통으로 맞았습니다! "완전제곱식이 되려면 k = ${m}² = ${c}이어야 하오!"`});
+    if(i%2===0){
+      const a=2+(i%6), b=1+(i%4), c=1+(Math.floor(i/4)%3), d=3+(i%5), det=a*d-b*c;
+      list.push({id:list.length+1,genre:'[대학수학] 선형대수 · 행렬식(det)',q:`선형변환 행렬 A = [[${a}, ${b}], [${c}, ${d}]] 의 행렬식 det(A) (천겁 결계의 넓이 배율)는?`,ans:String(det),win:`⚡ 콰르르릉—! 행렬식 det(A) = ${det} 로 천겁을 가르고 승천했습니다!`,lose:`🌩️ 벼락을 맞았습니다! "det(A) = (${a}×${d}) - (${b}×${c}) = ${det}이오!"`});
+    }else{
+      const a=2+(i%7), d=3+(Math.floor(i/5)%6), tr=a+d;
+      list.push({id:list.length+1,genre:'[대학수학] 선형대수 · 고유값(Eigenvalue)',q:`2×2 행렬 A = [[${a}, 4], [1, ${d}]] 의 두 고유값 λ₁, λ₂ 에 대하여 λ₁ + λ₂ (대각합 tr(A))의 값은?`,ans:String(tr),win:`⚡ 고유값의 합이 대각합(${tr})과 일치함을 단번에 꿰뚫었습니다! 반선(半仙) 승천!`,lose:`🌩️ 고유방정식에 휩쓸렸습니다! "고유값의 합은 대각합 ${a} + ${d} = ${tr}이오!"`});
+    }
   }
   // 841~880: [선협] 선문 비경 시공진 (비율)
   for(let i=0;i<40;i++){
     const ratio=5+(i%8)*5, days=2+(i%6), ans=ratio*days;
     list.push({id:list.length+1,genre:'선협(仙俠) · 시공진(時空陣)',q:`'선계 비경(仙界秘境)' 안에서의 1일은 속세(俗世)의 ${ratio}일과 같다. 비경 안에서 ${days}일 동안 수련하고 나오면 속세에서는 며칠이 흘러 있을까?`,ans:String(ans),win:`🕰️ 선문(仙門)을 나서니 속세의 시간(${ans}일)이 정확히 맞아떨어집니다! "시공의 이치를 꿰뚫었군!"`,lose:`🍂 강산이 변해버렸소! "${ratio}×${days} = ${ans}일이 흘렀소!"`});
   }
-  // 881~920: [선협] 어검술 영검 편대 (수열 합)
+  // 881~920: [전설 · 고등심화] 어검술 영검 편대 (시그마 제곱합)
   for(let i=0;i<40;i++){
-    const n=3+(i%6), ans=n*(n+1)/2;
-    list.push({id:list.length+1,genre:'선협(仙俠) · 어검술(御劍術)',q:`만검귀종(萬劍歸宗)! 1열에 영검(靈劍) 1자루, 2열에 2자루, ..., ${n}열에 ${n}자루씩 삼각형 검진(劍陣)을 펼쳤다. 하늘에 떠 있는 영검은 총 몇 자루인가?`,ans:String(ans),win:`✨ 수십 자루의 영검이 일제히 허공에 빛의 궤적을 그립니다! "총 ${ans}자루, 만검귀종 대성!"`,lose:`⚔️ 검진이 무너졌습니다! "1부터 ${n}까지의 합은 ${ans}자루라오!"`});
+    const n=3+(i%6), ans=n*(n+1)*(2*n+1)/6;
+    list.push({id:list.length+1,genre:'선협(仙俠) · 어검술 · ∑k²',q:`만검귀종(萬劍歸宗)! 1층에 1²자루, 2층에 2²자루, ..., ${n}층에 ${n}²자루씩 피라미드 검진을 펼쳤다. ∑(k=1→${n}) k² 영검의 총 개수는?`,ans:String(ans),win:`✨ 수십 자루의 영검이 빛의 피라미드를 그립니다! "총 ${ans}자루, 만검귀종 대성!"`,lose:`⚔️ 검진이 무너졌습니다! "${n}(${n}+1)(2·${n}+1)/6 = ${ans}자루라오!"`});
   }
   // 921~960: [선협] 곤륜산 영맥 다각형 내각의 합
   for(let i=0;i<40;i++){
     const n=3+(i%7), ans=(n-2)*180;
     list.push({id:list.length+1,genre:'선협(仙俠) · 곤륜(崑崙) 진법',q:`곤륜산 영맥(靈脈)을 봉인하는 ${n}각형 팔괘진(八卦陣)의 모든 내각(內角)의 합은 몇 도(°)인가?`,ans:String(ans),win:`☯️ 태극(太極) 진법이 눈부시게 회전합니다! "180°×(${n}-2) = ${ans}°, 영맥 봉인 완료!"`,lose:`🌀 진법이 역회전합니다! "내각의 합은 ${ans}°라네!"`});
   }
-  // 961~1000: [선협] 본명법보 강화 (연속 증가)
+  // 961~1000: [신화 · 대학수학] 본명법보 초월 (대학 정수론·확률분포)
   for(let i=0;i<40;i++){
-    const base=(1+(i%5))*100, p1=(1+(i%3))*10, ans=Math.round(base*(1+p1/100)*(1+p1/100));
-    list.push({id:list.length+1,genre:'선협(仙俠) · 본명법보(本命法寶)',q:`원래 위력이 ${base}인 본명법보(本命法寶)를 선옥(仙玉)으로 1차 ${p1}% 강화한 뒤, 다시 2차로 직전 위력의 ${p1}%를 추가 강화했다. 최종 위력은?`,ans:String(ans),win:`💎 법보가 찬란한 선광(仙光)을 뿜어냅니다! "복리 강화까지 계산해 내다니! 최종 위력 ${ans}!"`,lose:`🔨 깡! 강화 망치가 부러졌습니다! "단순 합이 아니라 복리라 ${ans}이오!"`});
+    if(i%2===0){
+      const p=[5,7,11,13][i%4], a=2+(i%(p-2)), exp=(p-1)*3+1, rem=a%p;
+      list.push({id:list.length+1,genre:'[대학수학] 정수론 · 페르마 소정리',q:`페르마 소정리(Fermat's Little Theorem)를 써서 ${a}^${exp} 을 소수 ${p}로 나눈 나머지 (mod ${p})를 구하시오.`,ans:String(rem),win:`💎 법보가 초월적인 선광을 뿜어냅니다! "${a}^${p-1} ≡ 1 (mod ${p}) → 나머지 ${rem}, 완벽!"`,lose:`🔨 깡! 천기(天機)가 빗나갔습니다. "${a}^${exp} ≡ ${a}^1 ≡ ${rem} (mod ${p})이오!"`});
+    }else{
+      const n=16+(i%5)*8, pDen=[2,4][i%2], variance=pDen===2?n/4:n*(3/16);
+      list.push({id:list.length+1,genre:'[대학수학] 수리통계 · 이항분포 분산',q:`마법 연단 성공 확률이 1/${pDen}인 이항분포 B(${n}, 1/${pDen})을 따르는 확률변수 X의 분산 Var(X)는?`,ans:String(variance),win:`💎 확률의 신기를 손에 넣었습니다! "Var(X) = np(1-p) = ${variance}, 완벽하오!"`,lose:`🔨 깡! "이항분포 분산 np(1-p) = ${variance}이오!"`});
+    }
   }
   return list;
 })();
