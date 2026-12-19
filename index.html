@@ -276,7 +276,7 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.04
       <div class="fantasy-ans-row">
         <input id="fqInput" placeholder="정답 입력 (예: 100, 100명, 100kg, 3/2)" onkeydown="if(event.key==='Enter')submitFantasy()">
         <button type="button" onclick="submitFantasy()">⚔️ 마법 주문 시전</button>
-        <button type="button" class="ghost" style="margin:0" onclick="nextFantasy(true)">🎲 다른 문제 소환</button>
+        <button type="button" id="fqRerollBtn" class="ghost" style="margin:0" onclick="rerollFantasy()">🎲 다른 문제 소환 (무료 10/10)</button>
       </div>
     </div>
   </section>
@@ -440,6 +440,7 @@ function unlockFantasyQuest(){
 });
 function updateGuestUploadUI(){
   updateFantasyVisibility();
+  updateRerollBtnLabel();
   if(currentUser){
     if(guestQuotaBadge)guestQuotaBadge.textContent='';
     if(simUsageBadge)simUsageBadge.textContent='(로그인 이용 중)';
@@ -1027,7 +1028,48 @@ function pickRandomFantasy(excludeId){
   fqText.textContent=fqCurrent.q;
   fqStats.textContent=`🔥 연속 정답 ${fqStreak}회`;
   renderFantasyHp();
+  updateRerollBtnLabel();
   fqInput.value='';
+}
+const FQ_FREE_REROLLS=10;
+let fqRerollCount=Number(localStorage.getItem('odap_fq_rerolls')||0);
+function updateRerollBtnLabel(){
+  const btn=document.getElementById('fqRerollBtn');
+  if(!btn)return;
+  if(isOperatorUser()){btn.textContent='🎲 다른 문제 소환 (운영자 무료)';return;}
+  if(fqRerollCount<FQ_FREE_REROLLS){
+    btn.textContent=`🎲 다른 문제 소환 (무료 ${FQ_FREE_REROLLS-fqRerollCount}/${FQ_FREE_REROLLS})`;
+  }else{
+    btn.textContent='🎲 다른 문제 소환 (토큰 1개)';
+  }
+}
+async function rerollFantasy(){
+  if(isOperatorUser()){nextFantasy(true);return;}
+  if(fqRerollCount<FQ_FREE_REROLLS){
+    fqRerollCount+=1;
+    localStorage.setItem('odap_fq_rerolls',String(fqRerollCount));
+    nextFantasy(true);
+    return;
+  }
+  if(!currentUser){
+    fantasyResult.className='fantasy-result bad';
+    fantasyResult.innerHTML='<b>🔒 [로그인 필요]</b> 다른 문제 소환 무료 <b>10회</b>를 모두 사용했습니다. 11번째 소환부터는 로그인 후 토큰 <b>1개</b>가 소모됩니다.';
+    updateRerollBtnLabel();
+    return;
+  }
+  const btn=document.getElementById('fqRerollBtn');
+  if(btn)btn.disabled=true;
+  const res=await api('api/quest/reroll',{method:'POST',body:'{}'});
+  if(btn)btn.disabled=false;
+  if(!res.ok){
+    fantasyResult.className='fantasy-result bad';
+    fantasyResult.textContent=res.error||'토큰 차감에 실패했습니다.';
+    return;
+  }
+  currentUser.balance=res.balance;
+  currentUser.used=res.used;
+  render();
+  nextFantasy(true);
 }
 function nextFantasy(clearResult){
   if(clearResult){fantasyResult.className='fantasy-result';fantasyResult.textContent='';}
