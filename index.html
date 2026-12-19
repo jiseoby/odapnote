@@ -276,7 +276,7 @@ th{color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.
 
   <!-- 하단: 퓨전판타지·무협·선협 수학 퀘스트 (오답 사진 첨부 1회 진행 후 오픈) -->
   <section class="card" id="fantasyQuestCard" style="display:none">
-    <h2>👑 황제의 정복 모험 <span class="small" style="font-weight:400">(로그인 없이 누구나 · 25개 테마 1,000종 랜덤)</span></h2>
+    <h2>👑 황제의 정복 모험 <span class="small" style="font-weight:400">(로그인 없이 누구나 · 50개 테마 2,000종 시공간·감정 랜덤)</span></h2>
     <div id="fantasyResult" class="fantasy-result"></div>
     <div class="fantasy-box">
       <div class="hp-wrap">
@@ -1081,6 +1081,132 @@ const FANTASY_1000=(()=>{
       list.push({id:list.length+1,genre:'[대학수학] 수리통계 · 이항분포 분산',q:`마법 연단 성공 확률이 1/${pDen}인 이항분포 B(${n}, 1/${pDen})을 따르는 확률변수 X의 분산 Var(X)는?`,ans:String(variance),win:`💎 확률의 신기를 손에 넣었습니다! "Var(X) = np(1-p) = ${variance}, 완벽하오!"`,lose:`🔨 깡! "이항분포 분산 np(1-p) = ${variance}이오!"`});
     }
   }
+  // 1001~1040: [황당·병맛] 조선시대 편의점 타임슬립
+  for(let i=0;i<40;i++){
+    const price=(1+(i%6))*500, cnt=2+(i%4), pay=10000, chg=pay-price*cnt;
+    list.push({id:list.length+1,genre:'🤪 황당 · 조선시대 편의점',q:`한양 저잣거리로 타임슬립한 편의점 알바생! 김선비가 불닭삼각김밥(${price}원) ${cnt}개를 고르고 만 원짜리 지폐를 건네며 "여봐라, 거스름돈을 내놓거라!" 했다. 줄 거스름돈(원)은?`,ans:String(chg),win:`🍙 김선비가 맵다며 눈물을 흘리면서도 ${chg}원을 정확히 챙겨 떠납니다!`,lose:`📜 포졸이 들이닥쳤습니다! "거스름돈은 ${chg}원인데 어찌 속이느냐!"`});
+  }
+  // 1041~1080: [황당·어이없음] 외계인 UFO 주차딱지 과태료
+  for(let i=0;i<40;i++){
+    const base=30+(i%5)*10, per=5+(i%4)*5, hrs=2+(i%6), fine=base+per*hrs;
+    list.push({id:list.length+1,genre:'🛸 황당 · UFO 불법주차',q:`광화문 한복판에 착륙한 외계인 UFO에 주차딱지가 붙었다! 기본 과태료 ${base}만 원에 시간당 ${per}만 원씩 가산된다. 외계인이 ${hrs}시간 동안 지구 구경 후 낼 총 과태료(만 원)는?`,ans:String(fine),win:`👽 외계인이 지구 화폐로 ${fine}만 원을 송금하고 순순히 이륙했습니다!`,lose:`🚨 견인차가 UFO를 끌고 갑니다! "과태료는 ${fine}만 원이오!"`});
+  }
+  // 1081~1120: [황당·어이없음] 고양이 집사 월급 압수 소송
+  for(let i=0;i<40;i++){
+    const churu=2+(i%5), tuna=1+(Math.floor(i/5)%4), pC=1500, pT=2000, tot=churu*pC+tuna*pT;
+    list.push({id:list.length+1,genre:'🐱 황당 · 고양이 대법원',q:`고양이 대법원이 츄르 미납 죄로 집사를 기소했다! 츄르(1,500원) ${churu}개와 참치캔(2,000원) ${tuna}개를 합쳐 총 몇 원어치 공물(원)을 바쳐야 용서받을까?`,ans:String(tot),win:`🐾 고양이 판사가 꾹꾹이로 판결문을 찍어줍니다! "${tot}원 완납, 무죄!"`,lose:`😿 냥펀치 3연타! "공물은 총 ${tot}원이라옹!"`});
+  }
+  // 1121~1160: [경외·우주] 블랙홀 사건의 지평선 중력 가속도
+  for(let i=0;i<40;i++){
+    const g0=10*(1+(i%5)), r=2+(i%4), ans=g0*(r*r);
+    list.push({id:list.length+1,genre:'🌌 경외 · 블랙홀 지평선',q:`초거대 블랙홀 '가르강튀아'의 경계선! 거리가 1/${r}로 가까워지면 중력은 거리 제곱에 반비례해 ${r}²배가 된다. 원래 중력 수치가 ${g0}일 때 1/${r} 거리에서의 중력은?`,ans:String(ans),win:`🌠 시공간이 휘어지는 경이로운 순간을 계산으로 버텨냈습니다! (${ans})`,lose:`🕳️ 중력파에 휩쓸렸습니다! "${g0}×${r}² = ${ans}이었소!"`});
+  }
+  // 1161~1200: [경외·신화] 4차원을 찢고 강림한 황금 거신
+  for(let i=0;i<40;i++){
+    const k=2+(i%5), val=2**k, side=3+(i%4), ans=val*side;
+    list.push({id:list.length+1,genre:'🗿 경외 · 4차원 황금 거신',q:`하늘의 차원이 찢어지며 거대한 황금 거신이 강림했다! 거신의 팔 갯수는 2^${k}개이고 각 팔에 빛나는 보석이 ${side}개씩 박혀 있다. 보석의 총 개수는?`,ans:String(ans),win:`✨ 황금 거신이 경건하게 무릎을 꿇습니다! "보석 ${ans}개의 공명을 읽었구나!"`,lose:`⚡ 차원의 균열에 튕겨나갔습니다! "${val}×${side} = ${ans}개였소!"`});
+  }
+  // 1201~1240: [경외·대학수학] 은하계 성단 파동함수 편미분
+  for(let i=0;i<40;i++){
+    const a=2+(i%4), b=1+(Math.floor(i/4)%4), x0=1+(i%3), y0=2+(i%3), ans=2*a*x0+3*b*y0*y0;
+    list.push({id:list.length+1,genre:'[대학수학] 경외 · 은하 파동함수',q:`안드로메다 성단의 파동 에너지 ψ(x, y) = ${a}x² + ${b}y³ 에 대해 점 (${x0}, ${y0})에서 기울기 벡터(Gradient)의 두 성분 합 ∂ψ/∂x + ∂ψ/∂y 의 값은?`,ans:String(ans),win:`🌌 은하의 교향곡이 당신의 수식에 공명합니다! "∂ψ/∂x + ∂ψ/∂y = ${ans}, 경이롭다!"`,lose:`💫 성운의 빛이 흩어집니다. "${2*a*x0} + ${3*b*y0*y0} = ${ans}이었소!"`});
+  }
+  // 1241~1280: [슬픔·애절] 1000년 만에 재회한 연인의 모래시계
+  for(let i=0;i<40;i++){
+    const n=5+(i%8), d=2+(i%4), a1=10+(i%5)*2, total=n*(2*a1+(n-1)*d)/2;
+    list.push({id:list.length+1,genre:'🥀 슬픔 · 마지막 모래시계',q:`천 년을 기다려 재회한 연인에게 남은 시간은 단 ${n}초뿐. 1초째에 모래 ${a1}알, 매 초마다 ${d}알씩 더 떨어져 마지막 모래알이 흩어지면 영원한 이별이다. ${n}초 동안 떨어진 모래알의 총 개수는?`,ans:String(total),win:`💧 눈물 속에 마지막 포옹을 지켜냈습니다. "모래 ${total}알의 기억은 영원히..."`,lose:`⌛ 모래가 너무 빨리 흩어졌습니다... "등차수열의 합 ${total}알이었소."`});
+  }
+  // 1281~1320: [슬픔·눈물] 사라진 반려견의 마지막 발자국
+  for(let i=0;i<40;i++){
+    const triples=[[3,4,5],[6,8,10],[5,12,13],[8,15,17],[9,12,15]];
+    const [a,b,c]=triples[i%5];
+    list.push({id:list.length+1,genre:'🐶 슬픔 · 무지개다리 발자국',q:`빗속에서 길을 잃은 반려견을 찾으려 동쪽으로 ${a}00m, 북쪽으로 ${b}00m를 울며 뛰어갔다. 집에서 반려견을 안은 자리까지 일직선 최단 거리(m)는?`,ans:String(c*100),win:`🐾 "멍!" 빗속에서 꼬리를 흔들며 품에 안겼습니다! (최단 거리 ${c*100}m)`,lose:`🌧️ 발자국이 빗물에 씻겨갑니다... "피타고라스로 ${c*100}m였어요."`});
+  }
+  // 1321~1360: [슬픔·이별] 기억이 지워지는 약의 반감기
+  for(let i=0;i<40;i++){
+    const init=160*(1+(i%4)), k=2+(i%3), ans=init/(2**k);
+    list.push({id:list.length+1,genre:'💊 슬픔 · 망각의 반감기',q:`가장 소중했던 기억을 지우는 약을 마셨다. 매 시간마다 기억 농도가 절반(1/2)으로 줄어든다. 처음 기억 농도가 ${init}일 때 ${k}시간 뒤 남은 아련한 기억의 농도는?`,ans:String(ans),win:`🌙 희미해지는 가운데서도 마지막 ${ans}만큼의 온기는 끝내 붙잡았습니다.`,lose:`🌫️ 모든 이름이 지워졌습니다... "${init} ÷ 2^${k} = ${ans}이었어요."`});
+  }
+  // 1361~1400: [설렘·심쿵] 도서관 첫사랑과 옆자리 확률
+  for(let i=0;i<40;i++){
+    const n=4+(i%5), ans=n*(n-1)/2;
+    list.push({id:list.length+1,genre:'💓 설렘 · 도서관 첫사랑',q:`햇살 비치는 도서관 창가, 빈자리 ${n}개 중 두 사람이 우연히 나란히 2자리를 고르게 되는 경우의 수(조합 ₙC₂)는? 심장이 터질 것 같다!`,ans:String(ans),win:`💘 시선이 마주치고 조용한 미소가 번집니다! "${ans}가지 우연 중 오늘이 기적!"`,lose:`📚 앗, 다른 책상 끝에 앉아 버렸어요... "${n}C₂ = ${ans}가지였어요!"`});
+  }
+  // 1401~1440: [설렘·두근] 100일 기념일 촛불 하트 배열
+  for(let i=0;i<40;i++){
+    const n=4+(i%7), ans=n*(n+1);
+    list.push({id:list.length+1,genre:'🕯️ 설렘 · 100일 촛불 이벤트',q:`고백을 앞둔 밤! 1줄에 2개, 2줄에 4개, ..., ${n}줄에 ${2*n}개씩 양쪽 하트 대칭으로 촛불을 켰다. 밤하늘 아래 반짝이는 촛불은 총 몇 개?`,ans:String(ans),win:`💐 불빛 속에 고백이 성공했습니다! "반짝이는 촛불 ${ans}개만큼 설레는 밤!"`,lose:`🌬️ 바람에 촛불이 흔들립니다! "2×(1+...+${n}) = ${ans}개였어요!"`});
+  }
+  // 1441~1480: [설렘·시간] 새벽 첫차 3분 전 전력질주
+  for(let i=0;i<40;i++){
+    const v=6+(i%5), mins=10+(i%3)*10, dist=(v*mins)/60;
+    list.push({id:list.length+1,genre:'🚉 설렘 · 새벽 첫차 재회',q:`유학 떠나는 그 사람을 잡기 위해 시속 ${v}km로 ${mins}분 동안 숨이 턱 끝까지 차오르도록 달렸다! 역까지 달린 거리(km)는?`,ans:String(dist),win:`🚄 문이 닫히기 직전 손을 맞잡았습니다! "시속 ${v}km로 ${dist}km, 기적의 도착!"`,lose:`🚃 첫차가 플랫폼을 떠나버렸습니다... "${v}×(${mins}/60) = ${dist}km였어요!"`});
+  }
+  // 1481~1520: [분노·폭발] 팀플 무임승차자 응징 손해배상
+  for(let i=0;i<40;i++){
+    const pages=40+(i%6)*10, done=10+(i%4)*5, per=5+(i%3), ans=Math.ceil((pages-done)/per);
+    list.push({id:list.length+1,genre:'🤬 분노 · 팀플 무임승차 응징',q:`발표 전날 밤새 잠수 탄 팀플 무임승차자! 총 ${pages}페이지 중 내가 ${done}페이지를 끝냈고, 분노의 타이핑으로 시간당 ${per}페이지씩 친다면 남은 분량을 끝내는 데 최소 몇 시간이 걸릴까?`,ans:String(ans),win:`🔥 완벽한 독박 발표로 교수님 극찬 + 무임승차자 이름 삭제 완료! (${ans}시간)`,lose:`💢 노트북 배터리가 꺼졌습니다! "최소 ${ans}시간은 쳐야 했소!"`});
+  }
+  // 1521~1560: [분노·격노] 새벽 3시 층간소음 반사파
+  for(let i=0;i<40;i++){
+    const db=45+(i%6)*5, amp=2+(i%3), ans=db*amp;
+    list.push({id:list.length+1,genre:'🔊 분노 · 새벽 3시 층간소음',q:`새벽 3시 위층의 쿵쿵거리는 망치질! 기본 ${db}dB 소음이 공명 현상으로 ${amp}배 증폭되어 내 고막을 찢고 있다. 현재 체감 소음(dB)은?`,ans:String(ans),win:`📢 정확히 ${ans}dB 데시벨 측정기를 들고 관리사무소 출동 완료!`,lose:`🤯 이성이 끊어질 뻔했습니다! "${db}×${amp} = ${ans}dB이었소!"`});
+  }
+  // 1561~1600: [분노·대학수학] 99% 강화 실패 대장장이의 행렬식 분쇄
+  for(let i=0;i<40;i++){
+    const a=4+(i%5), b=2+(i%3), c=1+(i%3), d=5+(i%4), det=a*d-b*c;
+    list.push({id:list.length+1,genre:'[대학수학] 분노 · 대장장이 모루 분쇄',q:`성공 확률 99% 무기 강화가 연속 3번 터져버렸다!! 극대노한 전사가 대장장이의 분노 변환 행렬 A = [[${a}, ${b}], [${c}, ${d}]] 의 행렬식 det(A) 만큼 모루를 내리친다. 타격 위력 det(A)는?`,ans:String(det),win:`💥 콰앙—! 행렬식 ${det}의 일격에 사기꾼 대장장이의 모루가 두 동강 났습니다!`,lose:`🔨 아악! 또 강화가 깨졌습니다! "det(A) = ${a}·${d} - ${b}·${c} = ${det}이오!"`});
+  }
+  // 1601~1640: [후회·과거] 2010년 비트코인 피자 2판 타임머신
+  for(let i=0;i<40;i++){
+    const coins=100*(1+(i%5)), price=1000*(2+(i%4)), ans=coins*price;
+    list.push({id:list.length+1,genre:'🍕 후회 · 2010년 피자 타임머신',q:`"그때 피자 대신 코인을 샀어야 했는데..." 2010년 코인 ${coins}개를 개당 ${price}원일 때 팔아버린 나. 지금 1개당 가치가 ${price*2}원이 아니라 당시 매도 총액(원)만이라도 다시 세어보자면 몇 원이었을까?`,ans:String(ans),win:`😭 "맞아, 그때 딱 ${ans}원이었지..." 과거를 딛고 오늘의 수학을 정복합니다!`,lose:`📉 눈물이 앞을 가려 계산이 틀렸소... "${ans}원이었소."`});
+  }
+  // 1641~1680: [후회·회한] 수능 OMR 마킹 한 줄 밀려 쓴 악몽
+  for(let i=0;i<40;i++){
+    const cycle=5, num=16+(i%25), rem=num%cycle===0?cycle:num%cycle;
+    list.push({id:list.length+1,genre:'✏️ 후회 · OMR 마킹 밀림',q:`종료령 10초 전, OMR 카드가 한 줄 밀린 걸 발견했다! 1~5번 보기가 순서대로 반복되는 패턴에서 ${num}번 문제의 정답 번호(1~5)는?`,ans:String(rem),win:`📝 0.1초 전에 수정테이프로 살려냈습니다! (${rem}번 마킹 성공!)`,lose:`🔔 땡—! 시험 종료령이 울렸습니다. "${num}을 5로 나눈 나머지 ${rem}번이었소!"`});
+  }
+  // 1681~1720: [후회·성찰] 10년 전 그 고백을 했더라면
+  for(let i=0;i<40;i++){
+    const branches=3+(i%4), choices=2+(i%3), ans=branches**choices;
+    list.push({id:list.length+1,genre:'🕰️ 후회 · 평행우주 분기점',q:`10년 전 그날로 돌아가는 평행우주! 매 순간 ${branches}가지 선택지가 ${choices}번 연속 펼쳐질 때, 만들어지는 평행우주의 총 가짓수는?`,ans:String(ans),win:`✨ 수많은 후회 중 가장 빛나는 ${ans}번째 우주에 도달했습니다!`,lose:`🌀 시간의 미궁에 갇혔습니다. "${branches}^${choices} = ${ans}가지였소!"`});
+  }
+  // 1721~1760: [공포·스릴] 폐교 복도 13번째 계단의 저주
+  for(let i=0;i<40;i++){
+    const step=13, mul=2+(i%7), dark=step*mul-(i%5), ans=step*mul-dark;
+    list.push({id:list.length+1,genre:'👻 공포 · 폐교 13번째 계단',q:`불 꺼진 폐교 계단! ${step}×${mul}=${step*mul}번째 계단에서 귀신이 기다린다. 지금 내가 ${dark}번째 계단을 밟고 있다면 귀신 코앞까지 남은 계단 수는?`,ans:String(ans),win:`🔦 손전등을 비춰 귀신의 시선을 따돌리고 탈출! (남은 계단 ${ans}개)`,lose:`😱 뒤에서 차가운 손이 어깨를 잡았습니다! "${ans}칸 남았소!"`});
+  }
+  // 1761~1800: [통쾌·사이다] 악덕 임대인 보증금 1원 단위 환수
+  for(let i=0;i<40;i++){
+    const dep=(2+(i%6))*1000, rate=10+(i%3)*5, penalty=dep*rate/100;
+    list.push({id:list.length+1,genre:'⚖️ 통쾌 · 보증금 사이다 환수',q:`보증금 ${dep}만 원을 버티며 안 돌려주던 악덕 임대인! 법원 판결로 지연이자 ${rate}%까지 물리게 됐다. 추가로 받아낼 통쾌한 지연이자(만 원)는?`,ans:String(penalty),win:`💸 판결문과 함께 ${penalty}만 원 이자까지 1원도 안 빼놓고 받아냈습니다! 사이다!!`,lose:`📄 서류 도장이 빠졌소! "이자 ${penalty}만 원이오!"`});
+  }
+  // 1801~1840: [고독·심해] 마리아나 해구 10,000m 잠수정
+  for(let i=0;i<40;i++){
+    const depth=(2+(i%7))*1000, atm=Math.round(depth/10)+1;
+    list.push({id:list.length+1,genre:'🌊 고독 · 심해 10,000m',q:`빛 한 줄기 없는 깊은 심해 ${depth}m! 수심 10m마다 1기압씩 올라가고 해수면 기본이 1기압일 때, 잠수정 외벽을 누르는 총 기압(atm)은?`,ans:String(atm),win:`🫧 묵묵한 고독 속에서 ${atm}기압의 수압을 견뎌내고 해저 유적을 발견했습니다!`,lose:`⚠️ 선체 경고등이 울립니다! "${depth}÷10 + 1 = ${atm}기압이오!"`});
+  }
+  // 1841~1880: [환희·우승] 월드컵 결승 90+4분 역전골
+  for(let i=0;i<40;i++){
+    const w=6+(i%6), h=4+(i%5), area=w*h/2;
+    list.push({id:list.length+1,genre:'⚽ 환희 · 결승 90+4분 역전골',q:`월드컵 결승 추가시간 4분! 골대 앞 가로 ${w}m, 세로 ${h}m 직각삼각형 슈팅 존의 넓이(㎡)를 계산한 순간 논스톱 발리슛이 꽂혔다! 슈팅 존 넓이는?`,ans:String(area),win:`🏆 고오오올—!! 경기장이 떠나갈 듯한 함성과 함께 세계 챔피언 등극! (${area}㎡)`,lose:`🥅 골대를 강타했습니다! "삼각형 넓이 ${w}×${h}÷2 = ${area}㎡였소!"`});
+  }
+  // 1881~1920: [시공초월·전설] 빙하기와 화성 테라포밍 (정적분)
+  for(let i=0;i<40;i++){
+    const c=1+(i%3), b=2+(i%3), ans=c*(b**3);
+    list.push({id:list.length+1,genre:'🚀 시공초월 · 화성 테라포밍 적분',q:`서기 2400년 화성 대기 생성량 변화율이 f(t) = ${3*c}t² 이다. t = 0부터 t = ${b}년까지 누적 생성된 대기 총량 ∫₀^${b} ${3*c}t² dt 는?`,ans:String(ans),win:`🌱 붉은 화성에 푸른 비가 내리기 시작합니다! "누적 대기량 ${ans}, 테라포밍 성공!"`,lose:`🌪️ 모래폭풍이 몰아칩니다! "[${c}t³]₀^${b} = ${ans}이오!"`});
+  }
+  // 1921~1960: [시공초월·전설] 19세기 증기기관과 30세기 워프엔진 (미분)
+  for(let i=0;i<40;i++){
+    const a=2+(i%4), b=3+(i%5), p=1+(i%3), ans=3*a*p*p+b;
+    list.push({id:list.length+1,genre:'⚙️ 시공초월 · 워프엔진 미분',q:`빅토리아 시대 증기톱니바퀴가 30세기 워프 코어와 맞물렸다! 출력 곡선 P(t) = ${a}t³ + ${b}t 에서 t = ${p}일 때 순간 가속도 P'(${p})는?`,ans:String(ans),win:`⚡ 시공의 경계를 돌파해 하이퍼스페이스 도약 성공! (P'(${p}) = ${ans})`,lose:`💥 톱니바퀴가 과열됐습니다! "P'(t) = ${3*a}t² + ${b} → ${ans}!"`});
+  }
+  // 1961~2000: [초월·대학수학] 다중우주 엔트로피 · 정수론
+  for(let i=0;i<40;i++){
+    const p=[5,7,11,13][i%4], a=2+(i%(p-2)), exp=(p-1)*4+2, rem=(a*a)%p;
+    list.push({id:list.length+1,genre:'[대학수학] 초월 · 다중우주 합동식',q:`다중우주 엔트로피 열쇠! 페르마 소정리를 이용해 ${a}^${exp} 을 소수 ${p}로 나눈 나머지 (mod ${p})를 구하시오.`,ans:String(rem),win:`👑 시공과 감정을 초월한 절대 수리! "${a}^${exp} ≡ ${a}² ≡ ${rem} (mod ${p}), 완벽!"`,lose:`🌀 다중우주가 흔들립니다! "${a}² mod ${p} = ${rem}이오!"`});
+  }
   return list;
 })();
 let fqCurrent=null;
@@ -1144,10 +1270,10 @@ const TIER_META={
 };
 function getFantasyTier(q){
   const id=Number(q&&q.id)||0;
-  if((id>=321&&id<=360)||(id>=801&&id<=840)||(id>=961&&id<=1000))return '신화';
-  if((id>=201&&id<=280)||(id>=721&&id<=760)||(id>=881&&id<=920))return '전설';
-  if((id>=281&&id<=320)||(id>=441&&id<=480)||(id>=521&&id<=560)||(id>=601&&id<=680)||(id>=761&&id<=800)||(id>=921&&id<=960))return '영웅';
-  if((id>=161&&id<=200)||(id>=361&&id<=440)||(id>=561&&id<=600)||(id>=681&&id<=720)||(id>=841&&id<=880))return '희귀';
+  if((id>=321&&id<=360)||(id>=801&&id<=840)||(id>=961&&id<=1000)||(id>=1201&&id<=1240)||(id>=1561&&id<=1600)||(id>=1961&&id<=2000))return '신화';
+  if((id>=201&&id<=280)||(id>=721&&id<=760)||(id>=881&&id<=920)||(id>=1881&&id<=1960))return '전설';
+  if((id>=281&&id<=320)||(id>=441&&id<=480)||(id>=521&&id<=560)||(id>=601&&id<=680)||(id>=761&&id<=800)||(id>=921&&id<=960)||(id>=1161&&id<=1200)||(id>=1321&&id<=1360)||(id>=1441&&id<=1480)||(id>=1681&&id<=1720))return '영웅';
+  if((id>=161&&id<=200)||(id>=361&&id<=440)||(id>=561&&id<=600)||(id>=681&&id<=720)||(id>=841&&id<=880)||(id>=1081&&id<=1160)||(id>=1281&&id<=1320)||(id>=1401&&id<=1440)||(id>=1521&&id<=1560)||(id>=1641&&id<=1680)||(id>=1841&&id<=1880))return '희귀';
   return '일반';
 }
 function rollWeightedTier(){
@@ -1158,6 +1284,7 @@ function rollWeightedTier(){
   if(r<36)return '희귀';
   return '일반';
 }
+let fqRecentIds=[];
 function pickRandomFantasy(excludeId){
   const matched=getMatchingFantasyPool(lastAnalyzedConcept);
   let basePool=matched||FANTASY_1000;
@@ -1166,11 +1293,15 @@ function pickRandomFantasy(excludeId){
   if(!pool.length)pool=FANTASY_1000.filter(q=>getFantasyTier(q)===targetTier);
   if(!pool.length)pool=basePool;
   if(excludeId && pool.length>1)pool=pool.filter(q=>q.id!==excludeId);
+  const fresh=pool.filter(q=>!fqRecentIds.includes(q.id));
+  if(fresh.length)pool=fresh;
   fqCurrent=pool[Math.floor(Math.random()*pool.length)];
+  fqRecentIds.push(fqCurrent.id);
+  if(fqRecentIds.length>30)fqRecentIds.shift();
   const tier=getFantasyTier(fqCurrent);
   const tIcon=(TIER_META[tier]&&TIER_META[tier].icon)||'⚪';
   const prefix=matched&&lastAnalyzedConcept&&pool.every(q=>matched.includes(q))?`🎯 '${lastAnalyzedConcept}' 유사 배정 · `:'';
-  fqTag.innerHTML=`<span class="tier-badge tier-${tier}">${tIcon} ${tier}</span>${prefix}퀘스트 #${fqCurrent.id}/1000 · ${esc(fqCurrent.genre)}`;
+  fqTag.innerHTML=`<span class="tier-badge tier-${tier}">${tIcon} ${tier}</span>${prefix}퀘스트 #${fqCurrent.id}/2000 · ${esc(fqCurrent.genre)}`;
   fqText.textContent=fqCurrent.q;
   fqStats.textContent=`🏆 점수 ${fqScore.toLocaleString()}점 · 🔥 연속 정답 ${fqStreak}회`;
   renderFantasyHp();
