@@ -390,14 +390,10 @@ async function chargeSim(n,name){
   setMsg(chargeMsg,name+' '+n.toLocaleString()+'토큰이 시뮬레이션 충전됐습니다. (실결제 없음)',true);
   await refreshMe();
 }
-// 사진 첨부 → 축소본 생성 → 해석 검수 카드 (비로그인 최대 5회)
-const GUEST_MAX_UPLOADS=5;
+// 사진 첨부 → 축소본 생성 → 해석 검수 카드 (비로그인도 제한 없이 가능)
+const GUEST_MAX_UPLOADS=999999;
 let guestUploads=Number(localStorage.getItem('odap_guest_uploads')||'0')||0;
 function tryOpenPhotoPicker(){
-  if(!currentUser && guestUploads>=GUEST_MAX_UPLOADS){
-    setMsg(formMsg,'🔒 비로그인 상태 오답 사진 첨부(최대 5회)를 모두 사용했습니다. 계속하려면 상단에서 로그인해 주세요.',false);
-    return;
-  }
   photoInput.click();
 }
 let fqUnlocked=false;
@@ -451,10 +447,9 @@ function updateGuestUploadUI(){
     if(simCardsGrid)simCardsGrid.style.display='grid';
     return;
   }
-  const rem=Math.max(0,GUEST_MAX_UPLOADS-guestUploads);
-  if(guestQuotaBadge)guestQuotaBadge.textContent=`(비로그인 체험: ${guestUploads}/${GUEST_MAX_UPLOADS}회 · 남음 ${rem}회)`;
-  if(simUsageBadge)simUsageBadge.textContent=`(비로그인 첨부 연동 ${guestUploads}/${GUEST_MAX_UPLOADS}회)`;
-  if(guestUploads<=0){
+  if(guestQuotaBadge)guestQuotaBadge.textContent=`(비로그인 무료 이용 가능 · 첨부 ${guestUploads}회)`;
+  if(simUsageBadge)simUsageBadge.textContent=`(비로그인 첨부 연동 ${guestUploads}회)`;
+  if(guestUploads<=0&&drafts.length<=0){
     if(simCardsLock)simCardsLock.style.display='block';
     if(simCardsGrid)simCardsGrid.style.display='none';
   }else{
@@ -464,12 +459,8 @@ function updateGuestUploadUI(){
 }
 photoInput.addEventListener('change',e=>{[...e.target.files].forEach(addPhotoDraft);photoInput.value=''});
 ['dragover','dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();if(ev==='drop')[...e.dataTransfer.files].filter(f=>f.type.startsWith('image/')).forEach(addPhotoDraft)}));
-const GUEST_MAX_UPLOADS_NOTE = '비로그인 체험은 하루 최대 5회입니다.';
+const GUEST_MAX_UPLOADS_NOTE = '로그인 없이도 오답 사진 첨부 및 AI 해석을 이용할 수 있습니다.';
 function addPhotoDraft(file){
-  if(!currentUser && guestUploads>=GUEST_MAX_UPLOADS){
-    setMsg(formMsg,'🔒 비로그인 상태 오답 사진 첨부(최대 5회)를 모두 사용했습니다. 계속하려면 상단에서 로그인해 주세요.',false);
-    return;
-  }
   if(!file||!file.type||!file.type.startsWith('image/')){setMsg(formMsg,'이미지 파일만 첨부할 수 있습니다.',false);return;}
   if(!currentUser){
     guestUploads+=1;
@@ -502,8 +493,8 @@ async function analyzeDraft(d){
     res={ok:false,error:'서버에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.'};
   }
   d.analyzing=false;
-  if(typeof res.guest_remaining==='number'){
-    guestUploads=Math.max(0,GUEST_MAX_UPLOADS-Number(res.guest_remaining));
+  if(typeof res.guest_remaining==='number'&&res.guest_remaining<100){
+    guestUploads=Math.max(guestUploads,0);
     localStorage.setItem('odap_guest_uploads',String(guestUploads));
     updateGuestUploadUI();
   }
