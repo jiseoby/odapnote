@@ -254,9 +254,9 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.04
         <div class="hp-row"><span>❤️ 체력 (HP)</span><span id="fqHpText">100 / 100</span></div>
         <div class="hp-bar"><i id="fqHpFill" style="width:100%"></i></div>
       </div>
-      <div class="fantasy-head" style="display:none">
-        <span class="fantasy-badge" id="fqTag">퀘스트 #1</span>
-        <span class="small" id="fqStats">누적 해결 0 · 연속 성공 0</span>
+      <div class="fantasy-head">
+        <span class="fantasy-badge" id="fqStats">🔥 연속 정답 0회</span>
+        <span id="fqTag" style="display:none"></span>
       </div>
       <div class="fantasy-q" id="fqText">마력 주문을 불러오는 중...</div>
       <div class="fantasy-ans-row">
@@ -880,7 +880,7 @@ function pickRandomFantasy(excludeId){
   fqCurrent=pool[Math.floor(Math.random()*pool.length)];
   fqTag.textContent=`퀘스트 #${fqCurrent.id}/1000 · ${fqCurrent.genre}`;
   fqText.textContent=fqCurrent.q;
-  fqStats.textContent=`누적 해결 ${fqSolved} · 연속 성공 ${fqStreak}`;
+  fqStats.textContent=`🔥 연속 정답 ${fqStreak}회`;
   renderFantasyHp();
   fqInput.value='';
 }
