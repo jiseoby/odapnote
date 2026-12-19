@@ -300,14 +300,21 @@ th{color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.
     </div>
   </section>
   <section class="card" id="questRankCard">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px">
       <h2 style="margin:0">🏆 정복 모험 명예의 전당 · TOP 100 랭킹 <span class="small" style="font-weight:400">(매주 일요일 00:00 초기화)</span></h2>
       <div id="myRankBadge" class="small" style="font-weight:700;color:var(--navy)">로그인 시 최고 연속 정답이 자동 등록됩니다.</div>
     </div>
+    <div id="weeklyRewardBanner" class="fantasy-result ok" style="display:none;margin-bottom:10px"></div>
+    <div class="top3-pin" style="margin-bottom:12px">
+      <div style="font-size:12.5px;font-weight:800;color:#1e40af;margin-bottom:4px">🎁 주간 TOP 30 오답 사진 등록 토큰 차등 보상 (매주 일요일 00:00 정산 후 로그인 시 자동 지급)</div>
+      <div class="small" style="color:#1e3a8a;line-height:1.7">
+        🥇 <b>1위: 500토큰</b> · 🥈 <b>2위: 300토큰</b> · 🥉 <b>3위: 200토큰</b> · 4~5위: <b>120토큰</b> · 6~10위: <b>60토큰</b> · 11~20위: <b>25토큰</b> · 21~30위: <b>5토큰</b> <span style="color:#64748b">(31~100위: 명예 등재)</span>
+      </div>
+    </div>
     <div style="overflow-x:auto">
       <table>
-        <thead><tr><th style="width:68px">순위</th><th>도전자</th><th style="width:120px">최고 연속 정답</th><th style="width:140px">달성 일시</th></tr></thead>
-        <tbody id="questRankList"><tr><td colspan="4" class="small">랭킹을 불러오는 중...</td></tr></tbody>
+        <thead><tr><th style="width:68px">순위</th><th>도전자</th><th style="width:110px">최고 연속 정답</th><th style="width:105px">지급 보상</th><th style="width:130px">달성 일시</th></tr></thead>
+        <tbody id="questRankList"><tr><td colspan="5" class="small">랭킹을 불러오는 중...</td></tr></tbody>
       </table>
     </div>
     <div class="pager noprint" id="questRankPager" style="display:none">
@@ -399,7 +406,7 @@ function renderQuestRankings(){
   const pager=document.getElementById('questRankPager');
   if(!tb)return;
   if(!questRankings.length){
-    tb.innerHTML='<tr><td colspan="4" class="small">아직 기록이 없습니다. 첫 번째 1위 도전자가 되어 보세요!</td></tr>';
+    tb.innerHTML='<tr><td colspan="5" class="small">아직 기록이 없습니다. 첫 번째 1위 도전자가 되어 보세요!</td></tr>';
     if(pager)pager.style.display='none';
     return;
   }
@@ -411,7 +418,9 @@ function renderQuestRankings(){
     const isMe=currentUser&&currentUser.username===r.username;
     const rowStyle=isMe?'background:#ecfdf5;font-weight:700':'';
     const label=r.display_name&&r.display_name!==r.username?`${esc(r.display_name)} (@${esc(r.username)})`:`@${esc(r.username)}`;
-    return `<tr style="${rowStyle}"><td><b>${medal}</b></td><td>${label}${isMe?' <span class="tag" style="background:#d1fae5;color:#065f46">나</span>':''}</td><td><b>🔥 ${r.best_streak}연속</b></td><td class="small">${esc(r.updated_at||'-')}</td></tr>`;
+    const rew=Number(r.reward_tokens||0);
+    const rewHtml=rew>0?`<span class="tag" style="background:${r.rank===1?'#fef3c7;color:#92400e':(r.rank<=3?'#dbeafe;color:#1e40af':'#ecfdf5;color:#065f46')}">+${rew}토큰</span>`:'<span class="small">-</span>';
+    return `<tr style="${rowStyle}"><td><b>${medal}</b></td><td>${label}${isMe?' <span class="tag" style="background:#d1fae5;color:#065f46">나</span>':''}</td><td><b>🔥 ${r.best_streak}연속</b></td><td>${rewHtml}</td><td class="small">${esc(r.updated_at||'-')}</td></tr>`;
   }).join('');
   if(pager){
     pager.style.display=totalPages>1?'flex':'none';
@@ -434,6 +443,11 @@ async function refreshMe(){
   data=res.notes||[];
   ledger=res.ledger||[];
   if(res.feedbacks)feedbacks=res.feedbacks;
+  const wb=document.getElementById('weeklyRewardBanner');
+  if(wb&&res.weekly_reward){
+    wb.style.display='block';
+    wb.innerHTML=`<b>🎉 [주간 정산 보상 지급!]</b> 지난주(${esc(res.weekly_reward.week)}) 정복 모험 <b>${res.weekly_reward.rank}위</b> 달성으로 <b>+${res.weekly_reward.tokens}토큰</b>이 자동 지급되었습니다!`;
+  }
   render();
   renderFeedbacks();
   loadQuestRankings();
