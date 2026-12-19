@@ -271,15 +271,7 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.04
       <div class="fantasy-head">
         <span class="fantasy-badge" id="fqStats">🔥 연속 정답 0회</span>
       </div>
-      <div class="rarity-bar" id="fqRarityBar">
-        <button type="button" class="rarity-pill active" onclick="setFantasyTier('전체')">전체 (확률 소환)</button>
-        <button type="button" class="rarity-pill tier-신화" onclick="setFantasyTier('신화')">👑 신화 1%</button>
-        <button type="button" class="rarity-pill tier-전설" onclick="setFantasyTier('전설')">🌟 전설 5%</button>
-        <button type="button" class="rarity-pill tier-영웅" onclick="setFantasyTier('영웅')">⚔️ 영웅 10%</button>
-        <button type="button" class="rarity-pill tier-희귀" onclick="setFantasyTier('희귀')">💎 희귀 20%</button>
-        <button type="button" class="rarity-pill tier-일반" onclick="setFantasyTier('일반')">⚪ 일반 64%</button>
-      </div>
-      <div id="fqTag" style="margin:2px 0 6px;font-size:12px;font-weight:700;color:#475569"></div>
+      <div id="fqTag" style="margin:4px 0 6px;font-size:12px;font-weight:700;color:#475569"></div>
       <div class="fantasy-q" id="fqText">마력 주문을 불러오는 중...</div>
       <div class="fantasy-ans-row">
         <input id="fqInput" placeholder="정답 입력 (예: 100, 100명, 100kg, 3/2)" onkeydown="if(event.key==='Enter')submitFantasy()">
@@ -1008,15 +1000,6 @@ function getFantasyTier(q){
   if((id>=161&&id<=200)||(id>=361&&id<=440)||(id>=561&&id<=600)||(id>=681&&id<=720)||(id>=841&&id<=880))return '희귀';
   return '일반';
 }
-function setFantasyTier(t){
-  fqTierFilter=t||'전체';
-  document.querySelectorAll('#fqRarityBar .rarity-pill').forEach(btn=>{
-    const label=btn.textContent||'';
-    const isAct=(fqTierFilter==='전체'&&label.startsWith('전체'))||(fqTierFilter!=='전체'&&label.includes(fqTierFilter));
-    btn.classList.toggle('active',isAct);
-  });
-  pickRandomFantasy(null);
-}
 function rollWeightedTier(){
   const r=Math.random()*100;
   if(r<1)return '신화';
@@ -1028,7 +1011,7 @@ function rollWeightedTier(){
 function pickRandomFantasy(excludeId){
   const matched=getMatchingFantasyPool(lastAnalyzedConcept);
   let basePool=matched||FANTASY_1000;
-  const targetTier=(fqTierFilter&&fqTierFilter!=='전체')?fqTierFilter:rollWeightedTier();
+  const targetTier=rollWeightedTier();
   let pool=basePool.filter(q=>getFantasyTier(q)===targetTier);
   if(!pool.length)pool=FANTASY_1000.filter(q=>getFantasyTier(q)===targetTier);
   if(!pool.length)pool=basePool;
@@ -1036,7 +1019,7 @@ function pickRandomFantasy(excludeId){
   fqCurrent=pool[Math.floor(Math.random()*pool.length)];
   const tier=getFantasyTier(fqCurrent);
   const tIcon=(TIER_META[tier]&&TIER_META[tier].icon)||'⚪';
-  const prefix=matched&&lastAnalyzedConcept&&fqTierFilter==='전체'&&pool.every(q=>matched.includes(q))?`🎯 '${lastAnalyzedConcept}' 유사 배정 · `:'';
+  const prefix=matched&&lastAnalyzedConcept&&pool.every(q=>matched.includes(q))?`🎯 '${lastAnalyzedConcept}' 유사 배정 · `:'';
   fqTag.innerHTML=`<span class="tier-badge tier-${tier}">${tIcon} ${tier}</span>${prefix}퀘스트 #${fqCurrent.id}/1000 · ${esc(fqCurrent.genre)}`;
   fqText.textContent=fqCurrent.q;
   fqStats.textContent=`🔥 연속 정답 ${fqStreak}회`;
