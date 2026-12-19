@@ -245,8 +245,8 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.04
     </table></div>
   </section>
 
-  <!-- 하단: 퓨전판타지·무협·선협 수학 퀘스트 (로그인/비로그인 모두 노출) -->
-  <section class="card" id="fantasyQuestCard">
+  <!-- 하단: 퓨전판타지·무협·선협 수학 퀘스트 (오답 사진 첨부 1회 진행 후 오픈) -->
+  <section class="card" id="fantasyQuestCard" style="display:none">
     <h2>👑 황제의 · 무협 · 선협 정복 모험 <span class="small" style="font-weight:400">(로그인 없이 누구나 · 25개 테마 1,000종 랜덤)</span></h2>
     <div id="fantasyResult" class="fantasy-result"></div>
     <div class="fantasy-box">
@@ -283,7 +283,7 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.04
   </section>
 </main>
 <script>
-const API_BASE=String(window.ODAPNOTE_API_BASE||'https://odapnote-api.jiseoby.workers.dev').replace(/\/$/,'');
+const API_BASE=String(window.ODAPNOTE_API_BASE||'https://odapnote-api.workers.dev').replace(/\/$/,'');
 let sessionToken=sessionStorage.getItem('odap_session_token')||'';
 let currentUser=null;
 let data=[];
@@ -371,7 +371,15 @@ function tryOpenPhotoPicker(){
   }
   photoInput.click();
 }
+let fqUnlocked=localStorage.getItem('odap_fq_unlocked')==='1';
+function updateFantasyVisibility(){
+  const unlocked=fqUnlocked||guestUploads>=1||drafts.length>=1||(currentUser&&data.length>=1);
+  if(unlocked&&!fqUnlocked){fqUnlocked=true;localStorage.setItem('odap_fq_unlocked','1');}
+  const el=document.getElementById('fantasyQuestCard');
+  if(el)el.style.display=unlocked?'block':'none';
+}
 function updateGuestUploadUI(){
+  updateFantasyVisibility();
   if(currentUser){
     if(guestQuotaBadge)guestQuotaBadge.textContent='';
     if(simUsageBadge)simUsageBadge.textContent='(로그인 이용 중)';
@@ -413,6 +421,7 @@ function addPhotoDraft(file){
     const d={id:'d'+Date.now()+Math.random().toString(36).slice(2),photo:c.toDataURL('image/jpeg',0.74),student:'',concept:'',level:'표준',type:'',score:null,memo:'',similar:[],interpreted:false,analyzing:true,error:'',ai_mode:'',model:'',usage:null};
     drafts.unshift(d);
     renderDrafts();
+    updateFantasyVisibility();
     analyzeDraft(d);
   };
   img.onerror=()=>setMsg(formMsg,'사진을 읽을 수 없습니다. 다른 사진으로 다시 시도해 주세요.',false);
@@ -997,6 +1006,7 @@ function submitFantasy(){
   pickRandomFantasy(fqCurrent.id);
 }
 pickRandomFantasy(null);
+updateFantasyVisibility();
 render();
 renderFeedbacks();
 refreshMe();
