@@ -592,6 +592,12 @@ function updateGuestUploadUI(){
 }
 photoInput.addEventListener('change',e=>{[...e.target.files].forEach(addPhotoDraft);photoInput.value=''});
 ['dragover','dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();if(ev==='drop')[...e.dataTransfer.files].filter(f=>f.type.startsWith('image/')).forEach(addPhotoDraft)}));
+function resetSimilarCards(msg){
+  const g=document.getElementById('simCardsGrid');
+  if(!g)return;
+  g.style.display='grid';
+  g.innerHTML=`<div class="small" id="simPlaceholder" style="padding:14px;background:#f8fafc;border:1px dashed var(--line);border-radius:10px;grid-column:1/-1">${msg||'📸 오답 사진을 첨부하면 AI가 풀이 수준을 진단하고 무협·판타지·우주 컨셉의 <b>맞춤 유사문제 3장</b>을 새로 생성합니다.'}</div>`;
+}
 const GUEST_MAX_UPLOADS_NOTE = '비로그인 체험은 5회까지 무료이며, 이후 로그인 후 이용할 수 있습니다.';
 function addPhotoDraft(file){
   if(!currentUser && guestUploads>=GUEST_MAX_UPLOADS){
@@ -599,6 +605,11 @@ function addPhotoDraft(file){
     return;
   }
   if(!file||!file.type||!file.type.startsWith('image/')){setMsg(formMsg,'이미지 파일만 첨부할 수 있습니다.',false);return;}
+  const simGrid=document.getElementById('simCardsGrid');
+  if(simGrid){
+    simGrid.style.display='grid';
+    simGrid.innerHTML='<div class="small" id="simPlaceholder" style="padding:14px;background:#f8fafc;border:1px dashed var(--line);border-radius:10px;grid-column:1/-1">⏳ 새로운 오답 사진을 해석하고 맞춤 유사문제 3장을 새로 생성 중입니다...</div>';
+  }
   if(!currentUser){
     guestUploads+=1;
     localStorage.setItem('odap_guest_uploads',String(guestUploads));
