@@ -1151,24 +1151,63 @@ function pickRandomFantasy(excludeId){
   fqInput.value='';
 }
 const FQ_FREE_REROLLS=10;
+const MP_REGEN_MS=10*60*1000;
 let fqRerollCount=Number(localStorage.getItem('odap_fq_rerolls')||0);
-function renderFantasyMp(){
-  const mpEl=document.getElementById('fqMpText');
-  const mpFill=document.getElementById('fqMpFill');
-  const mp=Math.max(0,100-fqRerollCount*10);
-  if(mpEl)mpEl.textContent=isOperatorUser()?'100 / 100 (운영자)':`${mp} / 100`;
-  if(mpFill){
-    mpFill.style.width=(isOperatorUser()?100:mp)+'%';
-    mpFill.style.background=mp>=40||isOperatorUser()?'#2563eb':(mp>=10?'#f59e0b':'#94a3b8');
+let fqMp=localStorage.getItem('odap_fq_mp')===null?Math.max(0,100-fqRerollCount*10):Math.max(0,Math.min(100,Number(localStorage.getItem('odap_fq_mp'))||0));
+let fqMpUpdatedAt=Number(localStorage.getItem('odap_fq_mp_ts')||Date.now());
+function saveMpState(){
+  localStorage.setItem('odap_fq_mp',String(fqMp));
+  localStorage.setItem('odap_fq_mp_ts',String(fqMpUpdatedAt));
+  fqRerollCount=Math.floor((100-fqMp)/10);
+  localStorage.setItem('odap_fq_rerolls',String(fqRerollCount));
+}
+function regenMp(){
+  if(fqMp>=100){fqMp=100;return;}
+  const now=Date.now();
+  const elapsed=Math.max(0,now-fqMpUpdatedAt);
+  const ticks=Math.floor(elapsed/MP_REGEN_MS);
+  if(ticks>0){
+    fqMp=Math.min(100,fqMp+ticks*10);
+    fqMpUpdatedAt=fqMp>=100?now:(fqMpUpdatedAt+ticks*MP_REGEN_MS);
+    saveMpState();
   }
 }
+function renderFantasyMp(){
+  regenMp();
+  const mpEl=document.getElementById('fqMpText');
+  const mpFill=document.getElementById('fqMpFill');
+  if(mpEl){
+    if(isOperatorUser()){
+      mpEl.textContent='100 / 100 (운영자)';
+    }else if(fqMp>=100){
+      mpEl.textContent='100 / 100 (최대)';
+    }else{
+      const remSec=Math.max(1,Math.ceil((MP_REGEN_MS-(Date.now()-fqMpUpdatedAt))/1000));
+      const mm=String(Math.floor(remSec/60)).padStart(2,'0');
+      const ss=String(remSec%60).padStart(2,'0');
+      mpEl.textContent=`${fqMp} / 100 (+10 회복 ${mm}:${ss})`;
+    }
+  }
+  if(mpFill){
+    mpFill.style.width=(isOperatorUser()?100:fqMp)+'%';
+    mpFill.style.background=fqMp>=40||isOperatorUser()?'#2563eb':(fqMp>=10?'#f59e0b':'#94a3b8');
+  }
+}
+setInterval(()=>{
+  if(!(fqUnlocked||isOperatorUser()))return;
+  const prev=fqMp;
+  regenMp();
+  if(fqMp!==prev)updateRerollBtnLabel();
+  else renderFantasyMp();
+},1000);
 function updateRerollBtnLabel(){
   renderFantasyMp();
   const btn=document.getElementById('fqRerollBtn');
   if(!btn)return;
   if(isOperatorUser()){btn.textContent='🎲 다른 문제 소환 (운영자 무료)';return;}
-  if(fqRerollCount<FQ_FREE_REROLLS){
-    btn.textContent=`🎲 다른 문제 소환 (MP -10 · 무료 ${FQ_FREE_REROLLS-fqRerollCount}회)`;
+  const freeLeft=Math.floor(fqMp/10);
+  if(freeLeft>0){
+    btn.textContent=`🎲 다른 문제 소환 (MP -10 · 무료 ${freeLeft}회)`;
   }else{
     btn.textContent='🎲 다른 문제 소환 (MP 0 · 토큰 1개)';
   }
@@ -1182,12 +1221,13 @@ function confirmRerollHighTier(){
   executeRerollFantasy();
 }
 function rerollFantasy(){
+  regenMp();
   const tier=fqCurrent?getFantasyTier(fqCurrent):'일반';
   if(['영웅','전설','신화'].includes(tier)){
     const icon=(TIER_META[tier]&&TIER_META[tier].icon)||'⚠️';
     const msg=document.getElementById('rerollWarnMsg');
     if(msg){
-      msg.innerHTML=`현재 소환된 문제는 <b>${icon} [${tier}]</b> 등급의 희귀한 퀘스트입니다!<br>그냥 넘기지 않고 도전해 보시겠어요?<br><span class="small">포기하고 다른 문제를 소환하면 ${isOperatorUser()?'운영자 무료로 변경됩니다.':(fqRerollCount<FQ_FREE_REROLLS?'마력(MP)이 10 소모됩니다.':'토큰 1개가 소모됩니다.')}</span>`;
+      msg.innerHTML=`현재 소환된 문제는 <b>${icon} [${tier}]</b> 등급의 희귀한 퀘스트입니다!<br>그냥 넘기지 않고 도전해 보시겠어요?<br><span class="small">포기하고 다른 문제를 소환하면 ${isOperatorUser()?'운영자 무료로 변경됩니다.':(fqMp>=10?'마력(MP)이 10 소모됩니다.':'토큰 1개가 소모됩니다.')}</span>`;
     }
     const m=document.getElementById('rerollWarnModal');
     if(m){m.style.display='flex';return;}
@@ -1195,10 +1235,12 @@ function rerollFantasy(){
   executeRerollFantasy();
 }
 async function executeRerollFantasy(){
+  regenMp();
   if(isOperatorUser()){nextFantasy(true);return;}
-  if(fqRerollCount<FQ_FREE_REROLLS){
-    fqRerollCount+=1;
-    localStorage.setItem('odap_fq_rerolls',String(fqRerollCount));
+  if(fqMp>=10){
+    if(fqMp===100)fqMpUpdatedAt=Date.now();
+    fqMp=Math.max(0,fqMp-10);
+    saveMpState();
     nextFantasy(true);
     return;
   }
