@@ -384,6 +384,7 @@ function tryOpenPhotoPicker(){
   photoInput.click();
 }
 let fqUnlocked=false;
+let lastAnalyzedConcept='';
 let fqInactivityTimer=null;
 const FQ_INACTIVITY_MS=60000;
 function updateFantasyVisibility(){
@@ -402,6 +403,7 @@ function triggerInactivityDeath(){
   clearInactivityTimer();
   if(!fqUnlocked)return;
   fqUnlocked=false;
+  lastAnalyzedConcept='';
   fqSolved=0;fqStreak=0;fqHp=100;
   localStorage.removeItem('odap_fq_unlocked');
   saveFantasyState();
@@ -496,6 +498,8 @@ async function analyzeDraft(d){
   }
   const r=res.result;
   d.concept=r.concept||'기타 수학';
+  lastAnalyzedConcept=d.concept;
+  pickRandomFantasy(null);
   d.level=r.level||'표준';
   d.memo=r.memo||'';
   d.type=r.type||classify(d.memo);
@@ -928,11 +932,45 @@ function renderFantasyHp(){
     fqHpFill.style.background=fqHp>=60?'#16a34a':(fqHp>=30?'#d97706':'#dc2626');
   }
 }
+function getMatchingFantasyPool(concept){
+  const c=String(concept||'').replace(/\s+/g,'').toLowerCase();
+  if(!c)return null;
+  const rules=[
+    [['일차방정식','일차식','방정식'],[1,40,761,800,281,320]],
+    [['연립','합차'],[281,320,761,800]],
+    [['이차방정식','근과계수','판별식','중근','인수분해'],[321,360,801,840]],
+    [['이차함수','포물선','함수','최댓값','최솟값'],[241,280,441,480]],
+    [['부등식'],[441,480]],
+    [['제곱근','무리수','피타고라스','직각삼각형','삼각형'],[601,640,721,760]],
+    [['지수','거듭제곱','로그','등비'],[201,240,721,760,961,1000]],
+    [['등차','수열'],[401,440,881,920,201,240]],
+    [['경우의수','순열','조합','확률','경로'],[361,400,641,680]],
+    [['다각형','내각','도형','기하','넓이','각도'],[601,640,921,960]],
+    [['농도','소금물','퍼센트','할인','증가','이자','복리'],[41,80,521,560,961,1000]],
+    [['비례','비와비율','비율','분배'],[81,120,121,160,481,520,841,880]],
+    [['속력','거리','시간','시속'],[161,200,841,880]],
+    [['공배수','공약수','약수','배수','나머지','주기','정수','소수'],[561,600,681,720]],
+  ];
+  const ranges=[];
+  for(const [kws,r] of rules){
+    if(kws.some(k=>c.includes(k)))ranges.push(...r);
+  }
+  if(!ranges.length)return null;
+  const matched=FANTASY_1000.filter(q=>{
+    for(let i=0;i<ranges.length;i+=2){
+      if(q.id>=ranges[i]&&q.id<=ranges[i+1])return true;
+    }
+    return false;
+  });
+  return matched.length?matched:null;
+}
 function pickRandomFantasy(excludeId){
-  let pool=FANTASY_1000;
+  const matched=getMatchingFantasyPool(lastAnalyzedConcept);
+  let pool=matched||FANTASY_1000;
   if(excludeId && pool.length>1)pool=pool.filter(q=>q.id!==excludeId);
   fqCurrent=pool[Math.floor(Math.random()*pool.length)];
-  fqTag.textContent=`퀘스트 #${fqCurrent.id}/1000 · ${fqCurrent.genre}`;
+  const prefix=matched&&lastAnalyzedConcept?`🎯 '${lastAnalyzedConcept}' 유사 배정 · `:'';
+  fqTag.textContent=`${prefix}퀘스트 #${fqCurrent.id}/1000 · ${fqCurrent.genre}`;
   fqText.textContent=fqCurrent.q;
   fqStats.textContent=`🔥 연속 정답 ${fqStreak}회`;
   renderFantasyHp();
