@@ -1,0 +1,926 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>수학 오답노트 by 아뎁투스 아스타르테스(Adeptus Astartes)</title>
+<meta name="description" content="수학 전용 오답노트 — 오답 사진을 찍어 올리면 AI가 단원·오답 유형·0~100점 풀이 점수·맞춤 유사문제 3개·학부모 리포트를 만들어 줍니다.">
+<meta name="theme-color" content="#0f2540">
+<meta property="og:title" content="수학 오답노트 by 아뎁투스 아스타르테스(Adeptus Astartes)">
+<meta property="og:description" content="오답 사진 한 장으로 수학 오답 유형 분석·맞춤 유사문제 3개·학부모 리포트까지. 무료 체험 50토큰.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jiseoby.github.io/odapnote/">
+<meta property="og:locale" content="ko_KR">
+<style>
+:root{--navy:#0f2540;--mint:#2dd4bf;--bg:#f4f7fa;--card:#fff;--ink:#16283c;--muted:#64748b;--line:#e2e8f0;--warn:#f59e0b;--bad:#ef4444;--ok:#10b981}
+*{box-sizing:border-box}body{margin:0;font-family:-apple-system,"Segoe UI","Malgun Gothic",sans-serif;background:var(--bg);color:var(--ink)}
+header{background:var(--navy);color:#fff;padding:22px 28px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+header h1{margin:0;font-size:22px}header h1 span{color:var(--mint)}
+header p{margin:4px 0 0;color:#b9cbdd;font-size:13px}
+.badge{background:rgba(45,212,191,.15);color:var(--mint);border:1px solid var(--mint);padding:6px 12px;border-radius:999px;font-size:12px;font-weight:700}
+main{max-width:1180px;margin:0 auto;padding:24px 20px calc(60px + env(safe-area-inset-bottom))}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-bottom:20px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.kpi .n{font-size:28px;font-weight:800}.kpi .l{color:var(--muted);font-size:12px;margin-top:2px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;margin-bottom:18px}
+.card h2{margin:0 0 14px;font-size:16px}
+label{display:block;font-size:12px;font-weight:700;color:var(--muted);margin:10px 0 4px}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;font-size:14px;font-family:inherit;background:#fff}
+textarea{resize:vertical;min-height:56px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+button{background:var(--navy);color:#fff;border:0;border-radius:9px;padding:11px 18px;font-size:14px;font-weight:700;cursor:pointer;margin-top:14px}
+button.mint{background:var(--mint);color:#06302a}button.ghost{background:#fff;color:var(--navy);border:1px solid var(--line)}
+button:hover{opacity:.88}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+.tag{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700}
+.t-개념{background:#fee2e2;color:#991b1b}.t-계산{background:#fef3c7;color:#92400e}.t-조건해석{background:#dbeafe;color:#1e40af}.t-시간{background:#ede9fe;color:#5b21b6}
+.bar{height:10px;background:var(--line);border-radius:999px;overflow:hidden}.bar i{display:block;height:100%;background:var(--mint)}
+.report{white-space:pre-wrap;background:#f8fafc;border:1px dashed var(--line);border-radius:12px;padding:16px;font-size:14px;line-height:1.65}
+.price{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.plan{border:1px solid var(--line);border-radius:14px;padding:18px}.plan.hot{border:2px solid var(--mint)}
+.plan .p{font-size:26px;font-weight:800}.plan ul{margin:10px 0 0;padding-left:18px;color:var(--muted);font-size:13px;line-height:1.7}
+.small{color:var(--muted);font-size:12px;line-height:1.6}
+.del{color:var(--bad);cursor:pointer;font-weight:700;background:none;border:0;padding:0;margin:0;font-size:13px}
+.drop{border:2px dashed var(--mint);border-radius:14px;padding:26px 16px;text-align:center;background:#f0fdfa;cursor:pointer}
+.drop b{font-size:16px}.drop p{margin:6px 0 0;color:var(--muted);font-size:13px}
+.draft{border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:14px}
+.draft img{width:100%;max-height:260px;object-fit:contain;background:#f8fafc;border-radius:10px;border:1px solid var(--line)}
+.thumb{width:72px;height:54px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}
+.notice{background:#fffbeb;border:1px solid #fde68a;border-radius:10px;padding:10px 12px;font-size:12px;line-height:1.6;color:#92400e;margin-top:12px}
+.qcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,360px));gap:14px}
+.qcard{border:1px solid #cbd5e1;border-radius:12px;padding:14px 16px;background:#fff}
+.qcard-head{display:flex;justify-content:space-between;align-items:center;border-bottom:1.5px solid var(--navy);padding-bottom:7px;margin-bottom:10px;font-family:Hahmlet,Georgia,serif}
+.qcard-head b{font-size:14px;color:var(--navy)}.qcard-head span{font-size:11px;color:#475569}
+.qcard-q{font-size:14px;line-height:1.55;color:#111827;font-family:Hahmlet,Georgia,serif;margin-bottom:10px}
+.qcard-expr{font-size:19px;font-family:"Times New Roman",Hahmlet,serif;text-align:center;padding:8px 0 12px;color:#111827}
+.frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;margin:0 2px;font-size:.78em;line-height:1.05}
+.frac .num{border-bottom:1.2px solid #111827;padding:0 3px 1px}.frac .den{padding:1px 3px 0}
+.sqrt{display:inline-flex;align-items:stretch;vertical-align:middle;margin:0 1px}
+.sqrt-sign{font-size:1.25em;line-height:1;margin-right:-1px}
+.sqrt-body{border-top:1.4px solid #111827;padding:2px 4px 0 2px;display:inline-flex;align-items:center}
+.sqrt-inner .sqrt-sign{font-size:1em}.sqrt-inner .sqrt-body{border-top-width:1.1px;padding:1px 3px 0 2px}
+.qcard-foot{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);padding-top:8px;font-size:11px;color:var(--muted)}
+.ans-reveal{border:0;margin:0;padding:6px 12px;border-radius:8px;font-size:13px;font-weight:700;cursor:pointer;min-height:36px;background:#cbd5e1;color:#334155;position:relative;transition:all .15s;display:inline-flex;align-items:center;gap:4px}
+.ans-reveal .ans-val{filter:blur(5px);opacity:0;user-select:none;font-family:"Times New Roman",Hahmlet,serif;font-weight:600;display:inline-flex;align-items:center;gap:3px}
+.ans-reveal .ans-hint{display:inline}
+.ans-reveal.open{background:#ecfdf5;color:#065f46;border:1px solid #a7f3d0}
+.ans-reveal.open .ans-val{filter:none;opacity:1;user-select:text}
+.ans-reveal.open .ans-hint{display:none}
+.top3-pin{border:1px solid #bfdbfe;background:#eff6ff;border-radius:10px;padding:10px 12px;margin-bottom:10px}
+.top3-row{display:flex;justify-content:space-between;align-items:center;padding:5px 0;border-bottom:1px dashed #dbeafe;font-size:13px}
+.top3-row:last-child{border-bottom:0}
+.pager{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px}
+.pager button{margin:0;padding:6px 12px;font-size:12px}
+.fantasy-box{border:1px solid #d8b4fe;background:linear-gradient(135deg,#faf5ff 0%,#eff6ff 100%);border-radius:12px;padding:14px}
+.fantasy-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.fantasy-badge{display:inline-block;padding:3px 9px;border-radius:999px;background:#6d28d9;color:#fff;font-size:11px;font-weight:700}
+.fantasy-q{font-size:15px;font-weight:700;color:#1e1b4b;line-height:1.6;margin:6px 0 12px}
+.fantasy-ans-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.fantasy-ans-row input{flex:1;min-width:140px;margin:0}
+.fantasy-ans-row button{margin:0;background:#6d28d9}
+.fantasy-result{margin-bottom:12px;padding:12px;border-radius:10px;font-size:13px;line-height:1.55;display:none}
+.fantasy-result.ok{display:block;background:#ecfdf5;border:1px solid #86efac;color:#065f46}
+.fantasy-result.bad{display:block;background:#fef2f2;border:1px solid #fca5a5;color:#991b1b}
+.hp-wrap{margin-bottom:10px}
+.hp-row{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;margin-bottom:4px;color:#334155}
+.hp-bar{height:12px;border-radius:999px;background:#e2e8f0;overflow:hidden;border:1px solid #cbd5e1}
+.hp-bar>i{display:block;height:100%;background:#16a34a;transition:width .25s ease,background .25s ease}
+@media print{header,button,.noprint{display:none}body{background:#fff}}
+</style>
+</head>
+<body>
+<header>
+  <div><h1>수학 오답노트<br><span style="display:inline-block;font-size:15px;margin-top:2px">by 아뎁투스 아스타르테스(Adeptus Astartes)</span></h1><p>수학 전용 · 오답 사진 첨부 → 해석 결과 검수 → 유형 분류 · 유사문제 · 학부모 리포트 (MVP)</p></div>
+  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+    <a href="#authCard" class="badge" id="userBadge" style="text-decoration:none">🔒 로그인 필요</a>
+    <a href="#feedbackBoard" class="badge" style="text-decoration:none">💬 고객의견 게시판</a>
+    <div class="badge" id="tokenBadge">잔여 토큰 -</div>
+  </div>
+</header>
+<main>
+  <section class="card noprint" id="authCard">
+    <div id="authLoggedOut">
+      <h2>🔐 로그인 / 회원가입 (아이디별 오답노트·학부모 리포트 분리)</h2>
+      <div class="row">
+        <div><label>아이디</label><input id="authUser" placeholder="영문/숫자 2자 이상 (예: teacher1)"></div>
+        <div><label>비밀번호</label><input id="authPass" type="password" placeholder="영문+숫자+특수문자 8자 이상"></div>
+      </div>
+      <div class="row">
+        <div><label>비밀번호 재확인 (새 아이디 가입 시)</label><input id="authPass2" type="password" placeholder="가입 시 비밀번호 한 번 더"></div>
+        <div><label>이메일 주소 (새 아이디 가입 시 · 찾기용)</label><input id="authEmail" type="email" placeholder="예: name@example.com"></div>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="mint" onclick="doLogin()">로그인</button>
+        <button class="ghost" onclick="doRegister()">새 아이디로 가입</button>
+        <button class="ghost" onclick="toggleRecovery()">아이디 / 비밀번호 찾기</button>
+      </div>
+      <div id="authMsg" class="small" style="margin-top:8px;min-height:18px"></div>
+      <div id="recoveryBox" style="display:none;margin-top:14px;padding-top:14px;border-top:1px dashed var(--line)">
+        <div class="row">
+          <div>
+            <b>아이디 찾기</b>
+            <label>가입 시 이메일 주소</label>
+            <input id="findEmail" type="email" placeholder="예: teacher1@example.com">
+            <button class="ghost" onclick="doFindId()">아이디 찾기</button>
+            <div id="findMsg" class="small" style="margin-top:6px;min-height:16px"></div>
+          </div>
+          <div>
+            <b>비밀번호 찾기 (재설정)</b>
+            <label>아이디</label>
+            <input id="resetUser" placeholder="가입한 아이디">
+            <label>가입 시 이메일 주소</label>
+            <input id="resetEmail" type="email" placeholder="가입한 이메일">
+            <div class="row">
+              <div><label>새 비밀번호</label><input id="resetPw" type="password" placeholder="영문+숫자+특수문자 8자 이상"></div>
+              <div><label>새 비밀번호 재확인</label><input id="resetPw2" type="password" placeholder="한 번 더"></div>
+            </div>
+            <button class="ghost" onclick="doResetPw()">비밀번호 재설정</button>
+            <div id="resetMsg" class="small" style="margin-top:6px;min-height:16px"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="authLoggedIn" style="display:none;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px">
+      <div>
+        <b id="whoTitle" style="font-size:16px"></b>
+        <div class="small">현재 로그인한 아이디의 수학 오답노트와 학부모 리포트만 표시됩니다.</div>
+      </div>
+      <button class="ghost" style="margin-top:0" onclick="doLogout()">로그아웃</button>
+    </div>
+  </section>
+  <section class="kpis auth-only">
+    <div class="kpi"><div class="n" id="kStudents">0</div><div class="l">등록 학생</div></div>
+    <div class="kpi"><div class="n" id="kWrongs">0</div><div class="l">누적 수학 오답</div></div>
+    <div class="kpi"><div class="n" id="kTop">-</div><div class="l">최다 오답 유형</div></div>
+    <div class="kpi"><div class="n" id="kTokens">50</div><div class="l">잔여 토큰 (누적 소모 <span id="kUsed">0</span>개)</div></div>
+  </section>
+
+  <!-- 메인: 오답 사진 첨부 (비로그인/로그인 모두 노출) -->
+  <section class="card noprint">
+    <h2>1. 오답 사진 첨부 (강사용 · 타이핑 입력 없음) <span class="small" id="guestQuotaBadge" style="font-weight:600;color:var(--navy)"></span></h2>
+    <p class="small" style="margin:0 0 10px">AI가 손글씨 풀이를 <b>1점 단위(0~100점)</b>로 정밀 채점합니다. <b>타당한 직관·암산으로 중간 과정을 뛰어넘은 경우</b>는 감점 없이 인정하되, <b>잘못된 풀이법·개념 오적용·비논리적 접근</b>은 답이 우연히 맞아도 엄격하게 감점합니다.</p>
+    <div class="drop" id="drop" onclick="tryOpenPhotoPicker()">
+      <b>📷 오답 사진 찍기 / 첨부하기</b>
+      <p>시험지·문제집·학생 풀이 사진을 문제 1개씩 찍어 올리세요. 여러 장 한 번에 첨부할 수 있습니다.</p>
+    </div>
+    <input type="file" id="photoInput" accept="image/*" capture="environment" multiple hidden>
+    <div class="notice">AI 해석 안내: 사진을 첨부하면 <b>Google Gemini API(gemini-3.5-flash-lite)</b>로 전송되어 문제·손글씨 풀이를 읽고 단원·난이도·오답 유형·0~100점 풀이 점수·맞춤 유사문제 3개를 자동 생성합니다. 해석 실패·판독 불가 시 토큰은 차감되지 않습니다. 비로그인 체험은 하루 최대 5회이며 사진은 저장되지 않습니다. 자세한 내용은 하단 <a href="#privacyNotice">개인정보처리방침 · AI 사진 분석 고지</a>를 확인해 주세요.</div>
+    <p class="small">차감 규칙: 사진 1장 해석+오답 계산(분류+유사문제)=2토큰 · 검수·수정·리포트 조회/복사/CSV/인쇄=0토큰 · 해석 실패 시 미차감</p>
+    <button class="ghost" onclick="loadSample()">해석 완료 샘플 3건 넣기</button>
+    <button class="ghost auth-only" onclick="seedAllTypes()">전체 유형(20종) 오답 채우기</button>
+    <div id="formMsg" class="small" style="margin-top:8px;min-height:18px"></div>
+    <div id="drafts"></div>
+  </section>
+
+  <section class="card">
+    <h2>방금 분석한 맞춤 유사문제 3장 (정답 터치 시 공개) <span class="small" id="simUsageBadge" style="font-weight:400"></span></h2>
+    <div id="simCardsLock" class="small" style="display:none;padding:12px;background:#f8fafc;border:1px solid var(--line);border-radius:10px">🔒 비로그인 상태에서는 <b>오답 사진을 첨부한 횟수만큼(하루 최대 5회)</b> 맞춤 유사문제 3장이 열립니다. 아래에서 오답 사진을 첨부해 보세요.</div>
+    <div class="qcards" id="simCardsGrid" style="display:none">
+      <div class="small" id="simPlaceholder" style="padding:12px;background:#f8fafc;border:1px solid var(--line);border-radius:10px;grid-column:1/-1">오답 사진을 첨부하면 AI가 만든 맞춤 유사문제 3장이 이곳에 표시됩니다.</div>
+    </div>
+  </section>
+
+  <section class="card auth-only">
+      <h2>2. 수학 오답 유형 분석 <span class="small" id="rankDate" style="font-weight:400"></span></h2>
+      <div id="analysis" class="small">오답을 확정하면 유형별 비중이 표시됩니다.</div>
+      <h2 style="margin-top:22px">3. 학부모 리포트 (자동 생성)</h2>
+      <div class="row noprint">
+        <div><label>리포트 대상 학생</label><select id="reportStudent" onchange="renderReport()"></select></div>
+        <div><label>&nbsp;</label><button class="ghost" style="margin-top:0;width:100%" onclick="window.print()">인쇄 / PDF 저장</button></div>
+      </div>
+      <div class="report" id="report" style="margin-top:12px;user-select:text">학생을 선택하면 주간 리포트가 생성됩니다.</div>
+      <button class="noprint" onclick="copyReport()">리포트 복사 (카카오톡·문자 발송용)</button>
+      <div id="copyMsg" class="small" style="margin-top:6px;min-height:18px"></div>
+    </section>
+
+  <section class="card auth-only">
+    <h2>수학 오답노트 목록</h2>
+    <div style="overflow-x:auto"><table>
+      <thead><tr><th>사진</th><th>학생</th><th>수학 단원·개념</th><th>유형</th><th>풀이점수</th><th>해석된 오답 포인트</th><th>유사문제 (자동)</th><th class="noprint"></th></tr></thead>
+      <tbody id="tbody"><tr><td colspan="8" class="small">아직 등록된 오답이 없습니다. 사진을 첨부하거나 샘플을 넣어보세요.</td></tr></tbody>
+    </table></div>
+    <button class="ghost noprint" onclick="exportCsv()">CSV 내보내기</button>
+    <button class="ghost noprint" id="resetBtn" onclick="resetAll()">전체 초기화</button>
+  </section>
+
+  <section class="card auth-only">
+    <h2>토큰 잔액 <span class="small" id="ledgerOwner" style="font-weight:400"></span></h2>
+    <div id="ledgerBalanceBox" class="small">🔒 로그인하면 내 아이디의 남은 토큰 잔액이 표시됩니다.</div>
+  </section>
+
+  <section class="card auth-only">
+    <h2>토큰 요금표 (원가 대비 마진 200% · 3배가 기준)</h2>
+    <div class="price">
+      <div class="plan"><b>무료 체험</b><div class="p">50토큰 · 0원</div><ul><li>사진 해석+계산 25건 체험</li><li>한 반 1회분 수준</li><li>유료 전환 검증용</li></ul></div>
+      <div class="plan hot"><b>라이트</b><div class="p">500토큰 · 2,400원</div><ul><li>토큰당 4.8원 · 사진 1장 9.6원</li><li>사진 250장분 · 첫 결제용</li><li>유효기간 없음 (무제한)</li></ul><button class="ghost noprint" onclick="chargeSim(500,'라이트')">시뮬레이션 충전</button></div>
+      <div class="plan"><b>스탠다드</b><div class="p">1,500토큰 · 6,800원</div><ul><li>토큰당 4.5원 · 사진 1장 9.1원</li><li>사진 750장분</li><li>유효기간 없음 (무제한)</li></ul><button class="ghost noprint" onclick="chargeSim(1500,'스탠다드')">시뮬레이션 충전</button></div>
+      <div class="plan"><b>프로</b><div class="p">5,000토큰 · 21,500원</div><ul><li>토큰당 4.3원 · 사진 1장 8.6원</li><li>사진 2,500장분</li><li>유효기간 없음 (무제한)</li></ul><button class="ghost noprint" onclick="chargeSim(5000,'프로')">시뮬레이션 충전</button></div>
+      <div class="plan"><b>대형</b><div class="p">15,000토큰 · 63,000원</div><ul><li>토큰당 4.2원 · 사진 1장 8.4원</li><li>사진 7,500장분</li><li>유효기간 없음 (무제한)</li></ul><button class="ghost noprint" onclick="chargeSim(15000,'대형')">시뮬레이션 충전</button></div>
+    </div>
+    <p class="small" style="margin-top:14px">가격 근거: 실제 손글씨 사진 테스트(`gemini-3.5-flash-lite`) 실측 1,423토큰(API 원가 약 1.2원/장) + 재시도·결제수수료·부가세 버퍼 포함 보수 원가(약 3.0~3.2원/장)에 마진 200%를 더한 3배가(장당 8.4~9.6원, 판매가 기준 마진 약 66.7%) 기준입니다. 위 충전 버튼은 데모용 시뮬레이션이며 실제 결제는 연동되어 있지 않습니다.</p>
+    <div id="chargeMsg" class="small" style="margin-top:6px;min-height:18px"></div>
+  </section>
+  <section class="card auth-only" id="feedbackBoard">
+    <h2>고객의견 게시판 (프로그램 개선 제안 · 로그인 필수)</h2>
+    <div id="fbLockNotice" class="notice" style="margin-top:0;margin-bottom:12px">🔒 고객의견 작성은 <a href="#authCard">로그인</a> 후에만 가능합니다.</div>
+    <div id="fbFormWrap" style="display:none">
+      <div class="row">
+        <div><label>의견 분류</label><select id="fbCat"><option>기능 제안</option><option>오답 해석 오류</option><option>UI/디자인</option><option>요금/기타</option></select></div>
+        <div><label>작성자 (표시 이름)</label><input id="fbAuthor" placeholder="로그인한 이름 자동 입력"></div>
+      </div>
+      <label>개선 의견</label>
+      <textarea id="fbBody" placeholder="불편한 점이나 추가되었으면 하는 기능을 편하게 남겨 주세요."></textarea>
+      <label style="display:flex;align-items:center;gap:8px;margin-top:10px;cursor:pointer;font-weight:600;color:var(--ink)">
+        <input type="checkbox" id="fbSecret" style="width:auto;margin:0"> 🔒 비밀글로 작성 (작성자 본인과 운영자만 열람 가능)
+      </label>
+      <button class="mint noprint" onclick="addFeedback()">의견 등록하기</button>
+      <div id="fbMsg" class="small" style="margin-top:6px;min-height:18px"></div>
+    </div>
+    <div style="overflow-x:auto;margin-top:14px"><table>
+      <thead><tr><th>분류</th><th>작성자</th><th>의견 내용</th><th>등록일</th><th class="noprint"></th></tr></thead>
+      <tbody id="fbList"><tr><td colspan="5" class="small">아직 등록된 고객의견이 없습니다.</td></tr></tbody>
+    </table></div>
+  </section>
+
+  <!-- 하단: 퓨전판타지·무협·선협 수학 퀘스트 (로그인/비로그인 모두 노출) -->
+  <section class="card" id="fantasyQuestCard">
+    <h2>👑 황제의 · 무협 · 선협 정복 모험 <span class="small" style="font-weight:400">(로그인 없이 누구나 · 25개 테마 1,000종 랜덤)</span></h2>
+    <div id="fantasyResult" class="fantasy-result"></div>
+    <div class="fantasy-box">
+      <div class="hp-wrap">
+        <div class="hp-row"><span>❤️ 체력 (HP)</span><span id="fqHpText">100 / 100</span></div>
+        <div class="hp-bar"><i id="fqHpFill" style="width:100%"></i></div>
+      </div>
+      <div class="fantasy-head">
+        <span class="fantasy-badge" id="fqTag">퀘스트 #1</span>
+        <span class="small" id="fqStats">누적 해결 0 · 연속 성공 0</span>
+      </div>
+      <div class="fantasy-q" id="fqText">마력 주문을 불러오는 중...</div>
+      <div class="fantasy-ans-row">
+        <input id="fqInput" placeholder="정답 숫자 입력 (분수는 예: 3/2)" onkeydown="if(event.key==='Enter')submitFantasy()">
+        <button type="button" onclick="submitFantasy()">⚔️ 마법 주문 시전</button>
+        <button type="button" class="ghost" style="margin:0" onclick="nextFantasy(true)">🎲 다른 문제 소환</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 하단: 개인정보처리방침 · AI 사진 분석 고지 -->
+  <section class="card" id="privacyNotice">
+    <h2>개인정보처리방침 · AI 사진 분석 고지</h2>
+    <ul class="small" style="margin:0;padding-left:18px;line-height:1.75">
+      <li><b>수집 항목</b>: 아이디, 이메일 주소(아이디·비밀번호 찾기용), 강사가 입력한 학생 이름, 오답 사진, AI 해석 결과(수학 단원·난이도·오답 유형·풀이 점수·오답 포인트·유사문제)</li>
+      <li><b>이용 목적</b>: 수학 오답 유형 분석, 맞춤 유사문제 제공, 학부모 리포트 생성, 고객의견 응대</li>
+      <li><b>AI 사진 분석 고지</b>: 첨부한 시험지·문제집·학생 풀이 사진은 해석·채점을 위해 <b>Google Gemini API</b>(모델 gemini-3.5-flash-lite)로 전송됩니다. 사진은 AI 해석과 오답노트 표시 목적으로만 저장되며, 오답노트를 삭제하면 저장된 사진도 함께 삭제됩니다.</li>
+      <li><b>비로그인 체험</b>: 첨부한 사진은 AI 해석에만 사용되며 서버에 저장되지 않습니다. 체험은 하루 최대 5회로 제한됩니다.</li>
+      <li><b>보관 및 파기</b>: 회원 정보와 오답노트는 서비스 제공 기간 동안 보관하며, 삭제 요청 시 지체 없이 파기합니다.</li>
+      <li><b>제3자 제공</b>: 법령에 따른 경우를 제외하고 외부에 제공하지 않습니다. (위 AI 처리를 위한 Google Gemini API 전송에 한함)</li>
+      <li><b>문의</b>: 로그인 후 <a href="#feedbackBoard">고객의견 게시판</a>을 이용해 주세요.</li>
+    </ul>
+    <p class="small" style="margin-top:10px">본 서비스는 수학 학습 목적의 MVP로, 결제·환불·회원 탈퇴 요청도 고객의견 게시판을 통해 접수합니다.</p>
+  </section>
+</main>
+<script>
+const API_BASE=String(window.ODAPNOTE_API_BASE||'https://odapnote-api.workers.dev').replace(/\/$/,'');
+let sessionToken=sessionStorage.getItem('odap_session_token')||'';
+let currentUser=null;
+let data=[];
+let ledger=[];
+let drafts=[];
+let feedbacks=(window.initialData&&window.initialData.feedbacks)||[];
+const rules=[['계산',['계산','실수','부호','소수점','이항','분배','약분']],['조건해석',['조건','읽','해석','거꾸로','구하는','단위']],['시간',['시간','못 풀','급','마지막']],['개념',['개념','공식','몰라','이해','관계식','원리','정의']]];
+function setMsg(el,txt,ok){if(!el)return;el.textContent=txt;el.style.color=ok?'var(--ok)':'var(--bad)'}
+function classify(memo){for(const[t,ks]of rules){if(ks.some(k=>memo.includes(k)))return t}return '개념'}
+function similar(w){
+  const base={개념:`${w.concept} 핵심 개념을 자기 말로 설명하고 기본 문제 2개 풀기`,계산:`${w.concept} 계산 과정만 단계별로 다시 쓰며 같은 유형 3문제 풀기`,조건해석:`${w.concept} 문제 조건에 밑줄 긋고 구하는 것부터 표시한 뒤 2문제 풀기`,시간:`${w.concept} 유형을 제한시간 3분으로 3문제 풀기`};
+  return [base[w.type],`${w.concept} ${w.level} 난이도 변형 문제 1개 (숫자·조건 변경)`,`다음 수업 시작 5분, ${w.concept} 복습 퀴즈 1문제`];
+}
+async function api(path,opts={}){
+  const headers={'Content-Type':'application/json',...(opts.headers||{})};
+  if(sessionToken)headers['X-Session']=sessionToken;
+  const r=await fetch(API_BASE+'/'+String(path).replace(/^\/+/,''),{...opts,headers});
+  const j=await r.json().catch(()=>({ok:false,error:'서버 응답 오류'}));
+  return {status:r.status,ok:r.ok,...j};
+}
+async function refreshMe(){
+  const res=await api('api/me');
+  currentUser=res.user||null;
+  data=res.notes||[];
+  ledger=res.ledger||[];
+  if(res.feedbacks)feedbacks=res.feedbacks;
+  render();
+  renderFeedbacks();
+}
+async function doLogin(){
+  const username=authUser.value.trim(),password=authPass.value.trim();
+  if(!username||!password){setMsg(authMsg,'아이디와 비밀번호를 입력해 주세요.',false);return}
+  const res=await api('api/login',{method:'POST',body:JSON.stringify({username,password})});
+  if(!res.ok){setMsg(authMsg,res.error||'로그인 실패',false);return}
+  sessionToken=res.token;sessionStorage.setItem('odap_session_token',sessionToken);
+  setMsg(authMsg,'',true);await refreshMe();
+}
+function isValidPw(pw){return pw.length>=8&&/[A-Za-z]/.test(pw)&&/[0-9]/.test(pw)&&/[^A-Za-z0-9\s]/.test(pw)}
+async function doRegister(){
+  const username=authUser.value.trim(),password=authPass.value.trim(),password2=authPass2.value.trim(),email=authEmail.value.trim();
+  if(!username||!password||!email){setMsg(authMsg,'아이디, 비밀번호, 이메일을 모두 입력해 주세요.',false);return}
+  if(!isValidPw(password)){setMsg(authMsg,'비밀번호는 영문+숫자+특수문자를 혼합해 8자 이상이어야 합니다.',false);return}
+  if(password!==password2){setMsg(authMsg,'비밀번호와 비밀번호 재확인이 일치하지 않습니다.',false);return}
+  const res=await api('api/register',{method:'POST',body:JSON.stringify({username,password,email})});
+  if(!res.ok){setMsg(authMsg,res.error||'회원가입 실패',false);return}
+  sessionToken=res.token;sessionStorage.setItem('odap_session_token',sessionToken);
+  authPass2.value='';setMsg(authMsg,'가입 및 로그인 완료!',true);await refreshMe();
+}
+function toggleRecovery(){recoveryBox.style.display=recoveryBox.style.display==='none'?'block':'none'}
+async function doFindId(){
+  const email=findEmail.value.trim();
+  const res=await api('api/find-id',{method:'POST',body:JSON.stringify({email})});
+  if(!res.ok){setMsg(findMsg,res.error||'조회 실패',false);return}
+  setMsg(findMsg,'가입된 아이디: '+res.username,true);
+}
+async function doResetPw(){
+  const username=resetUser.value.trim(),email=resetEmail.value.trim(),pw=resetPw.value.trim(),pw2=resetPw2.value.trim();
+  if(!username||!email||!pw){setMsg(resetMsg,'아이디, 이메일, 새 비밀번호를 모두 입력해 주세요.',false);return}
+  if(!isValidPw(pw)){setMsg(resetMsg,'새 비밀번호는 영문+숫자+특수문자를 혼합해 8자 이상이어야 합니다.',false);return}
+  if(pw!==pw2){setMsg(resetMsg,'새 비밀번호와 재확인이 일치하지 않습니다.',false);return}
+  const res=await api('api/reset-password',{method:'POST',body:JSON.stringify({username,email,new_password:pw})});
+  if(!res.ok){setMsg(resetMsg,res.error||'재설정 실패',false);return}
+  resetPw.value='';resetPw2.value='';
+  setMsg(resetMsg,'비밀번호가 재설정되었습니다. 새 비밀번호로 로그인해 주세요.',true);
+}
+async function doLogout(){
+  await api('api/logout',{method:'POST'});
+  sessionToken='';sessionStorage.removeItem('odap_session_token');
+  currentUser=null;data=[];await refreshMe();
+}
+async function chargeSim(n,name){
+  if(!currentUser){setMsg(chargeMsg,'로그인 후 시뮬레이션 충전을 이용할 수 있습니다.',false);return}
+  const res=await api('api/charge-sim',{method:'POST',body:JSON.stringify({package:name})});
+  if(!res.ok){setMsg(chargeMsg,res.error||'충전 실패',false);return}
+  setMsg(chargeMsg,name+' '+n.toLocaleString()+'토큰이 시뮬레이션 충전됐습니다. (실결제 없음)',true);
+  await refreshMe();
+}
+// 사진 첨부 → 축소본 생성 → 해석 검수 카드 (비로그인 최대 5회)
+const GUEST_MAX_UPLOADS=5;
+let guestUploads=Number(localStorage.getItem('odap_guest_uploads')||'0')||0;
+function tryOpenPhotoPicker(){
+  if(!currentUser && guestUploads>=GUEST_MAX_UPLOADS){
+    setMsg(formMsg,'🔒 비로그인 상태 오답 사진 첨부(최대 5회)를 모두 사용했습니다. 계속하려면 상단에서 로그인해 주세요.',false);
+    return;
+  }
+  photoInput.click();
+}
+function updateGuestUploadUI(){
+  if(currentUser){
+    if(guestQuotaBadge)guestQuotaBadge.textContent='';
+    if(simUsageBadge)simUsageBadge.textContent='(로그인 이용 중)';
+    if(simCardsLock)simCardsLock.style.display='none';
+    if(simCardsGrid)simCardsGrid.style.display='grid';
+    return;
+  }
+  const rem=Math.max(0,GUEST_MAX_UPLOADS-guestUploads);
+  if(guestQuotaBadge)guestQuotaBadge.textContent=`(비로그인 체험: ${guestUploads}/${GUEST_MAX_UPLOADS}회 · 남음 ${rem}회)`;
+  if(simUsageBadge)simUsageBadge.textContent=`(비로그인 첨부 연동 ${guestUploads}/${GUEST_MAX_UPLOADS}회)`;
+  if(guestUploads<=0){
+    if(simCardsLock)simCardsLock.style.display='block';
+    if(simCardsGrid)simCardsGrid.style.display='none';
+  }else{
+    if(simCardsLock)simCardsLock.style.display='none';
+    if(simCardsGrid)simCardsGrid.style.display='grid';
+  }
+}
+photoInput.addEventListener('change',e=>{[...e.target.files].forEach(addPhotoDraft);photoInput.value=''});
+['dragover','dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();if(ev==='drop')[...e.dataTransfer.files].filter(f=>f.type.startsWith('image/')).forEach(addPhotoDraft)}));
+const GUEST_MAX_UPLOADS_NOTE = '비로그인 체험은 하루 최대 5회입니다.';
+function addPhotoDraft(file){
+  if(!currentUser && guestUploads>=GUEST_MAX_UPLOADS){
+    setMsg(formMsg,'🔒 비로그인 상태 오답 사진 첨부(최대 5회)를 모두 사용했습니다. 계속하려면 상단에서 로그인해 주세요.',false);
+    return;
+  }
+  if(!file||!file.type||!file.type.startsWith('image/')){setMsg(formMsg,'이미지 파일만 첨부할 수 있습니다.',false);return;}
+  if(!currentUser){
+    guestUploads+=1;
+    localStorage.setItem('odap_guest_uploads',String(guestUploads));
+    updateGuestUploadUI();
+  }
+  const img=new Image();
+  img.onload=()=>{
+    const scale=Math.min(1,1024/img.width);
+    const c=document.createElement('canvas');
+    c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));
+    c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    const d={id:'d'+Date.now()+Math.random().toString(36).slice(2),photo:c.toDataURL('image/jpeg',0.74),student:'',concept:'',level:'표준',type:'',score:null,memo:'',similar:[],interpreted:false,analyzing:true,error:'',ai_mode:'',model:'',usage:null};
+    drafts.unshift(d);
+    renderDrafts();
+    analyzeDraft(d);
+  };
+  img.onerror=()=>setMsg(formMsg,'사진을 읽을 수 없습니다. 다른 사진으로 다시 시도해 주세요.',false);
+  img.src=URL.createObjectURL(file);
+}
+async function analyzeDraft(d){
+  if(!d)return;
+  d.analyzing=true;d.error='';renderDrafts();
+  setMsg(formMsg,'AI가 문제와 손글씨 풀이를 해석·채점 중입니다… (보통 2~5초)',true);
+  let res;
+  try{
+    res=await api('api/analyze',{method:'POST',body:JSON.stringify({photo_data_url:d.photo})});
+  }catch(e){
+    res={ok:false,error:'서버에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.'};
+  }
+  d.analyzing=false;
+  if(typeof res.guest_remaining==='number'){
+    guestUploads=Math.max(0,GUEST_MAX_UPLOADS-Number(res.guest_remaining));
+    localStorage.setItem('odap_guest_uploads',String(guestUploads));
+    updateGuestUploadUI();
+  }
+  if(!res.ok||!res.result){
+    d.error=res.error||'AI 해석에 실패했습니다.';
+    renderDrafts();
+    setMsg(formMsg,d.error,false);
+    return;
+  }
+  const r=res.result;
+  d.concept=r.concept||'기타 수학';
+  d.level=r.level||'표준';
+  d.memo=r.memo||'';
+  d.type=r.type||classify(d.memo);
+  d.score=(r.score!==undefined&&Number.isFinite(Number(r.score)))?Math.round(Number(r.score)):65;
+  d.similar=Array.isArray(r.similar)?r.similar:[];
+  d.ai_mode=r.ai_mode||'gemini';
+  d.model=r.model||'';
+  d.usage=r.usage||null;
+  d.interpreted=true;
+  renderDrafts();
+  renderSimilarCards(d);
+  setMsg(formMsg,'AI 해석 완료! 아래 검수 카드에서 내용을 확인·수정한 뒤 '+(currentUser?'확정 저장(2토큰 차감)':'로그인 후 저장')+'하세요.',true);
+}
+function renderSimilarCards(d){
+  const grid=document.getElementById('simCardsGrid');
+  if(!grid||!d||!Array.isArray(d.similar)||!d.similar.length)return;
+  grid.innerHTML=d.similar.slice(0,3).map((s,i)=>{
+    const question=esc(typeof s==='string'?s:(s.question||''));
+    const answer=esc((s&&typeof s==='object')?(s.answer||''):'');
+    const lv=esc((s&&typeof s==='object'&&s.level)||d.level||'표준');
+    return `<div class="qcard">
+      <div class="qcard-head"><b>${esc(d.concept||'수학')} · 유사문제 ${i+1}</b><span>${lv}</span></div>
+      <div class="qcard-q" style="white-space:pre-wrap">${question}</div>
+      <div class="qcard-foot"><span>수학 오답노트 by 아뎁투스 아스타르테스(Adeptus Astartes)</span><button type="button" class="ans-reveal" onclick="this.classList.toggle('open')"><span class="ans-hint">정답 터치하여 보기</span><span class="ans-val">정답: ${answer||'-'}</span></button></div>
+    </div>`;
+  }).join('');
+  if(simCardsLock)simCardsLock.style.display='none';
+  grid.style.display='grid';
+}
+function samplePhoto(text){
+  const c=document.createElement('canvas');c.width=640;c.height=400;const x=c.getContext('2d');
+  x.fillStyle='#fff';x.fillRect(0,0,640,400);x.fillStyle='#16283c';x.font='bold 26px sans-serif';
+  text.split('\n').forEach((l,i)=>x.fillText(l,36,80+i*52));
+  x.strokeStyle='#ef4444';x.lineWidth=4;x.beginPath();x.moveTo(36,330);x.lineTo(300,290);x.stroke();
+  return c.toDataURL('image/jpeg',0.8);
+}
+function loadSample(){
+  const s=[
+    {student:'김민준',concept:'일차방정식',level:'표준',score:96,memo:'[직관 생략 인정] 핵심 비례식을 암산으로 정확히 도출했고, 마지막 이항 부호 실수(-4점)만 감점',photo:samplePhoto('수학 오답 샘플 1\n거리·속력·시간 문제\n직관 생략 인정 + 부호 -4점')},
+    {student:'김민준',concept:'문자와 식',level:'기초',score:78,memo:'풀이법은 맞으나 분배·이항 과정에서 부호 실수 2회(-22점)',photo:samplePhoto('수학 오답 샘플 2\n이항 계산 문제\n단순 계산 실수 -22점')},
+    {student:'이서연',concept:'함수·합성역함수(고등)',level:'심화',score:27,memo:'[엄격 감점] 역함수 기울기를 역수 대신 부호 반전으로 잘못 풀어서 -73점 감점',photo:samplePhoto('수학 오답 샘플 3\n함수 그래프 문제\n잘못된 풀이법 엄격 감점 -73점')}
+  ];
+  s.forEach(a=>drafts.unshift({id:Date.now()+Math.random(),...a,type:'',interpreted:true}));
+  renderDrafts();
+  setMsg(formMsg,'해석 완료 샘플 3건을 아래 검수 카드로 넣었습니다. 학생 이름 확인 후 확정하세요. (사진 1장당 2토큰)',true);
+}
+function renderDrafts(){
+  const el=document.getElementById('drafts');
+  el.innerHTML=drafts.map((d,i)=>{
+    if(d.analyzing){
+      return `<div class="draft"><b>해석 검수 ${i+1}</b> <span class="small">AI가 문제를 해석·채점 중입니다…</span>
+        <img src="${d.photo}" alt="오답 사진" style="margin-top:10px">
+        <div><button class="ghost" onclick="drafts.splice(${i},1);renderDrafts()">버리기</button></div></div>`;
+    }
+    if(d.error){
+      return `<div class="draft"><b>해석 검수 ${i+1}</b> <span class="small" style="color:var(--bad)">해석 실패 (토큰 미차감)</span>
+        <img src="${d.photo}" alt="오답 사진" style="margin-top:10px">
+        <div class="small" style="color:var(--bad);margin-top:6px">${esc(d.error)}</div>
+        <button class="mint" onclick="analyzeDraft(drafts[${i}])">다시 시도</button>
+        <button class="ghost" onclick="drafts.splice(${i},1);renderDrafts()">버리기</button></div>`;
+    }
+    const curLevel=d.level||'표준';
+    const lvlOpts=['기초','표준','심화'].map(v=>`<option ${v===curLevel?'selected':''}>${v}</option>`).join('');
+    const curType=d.type||'';
+    const typeOpts=['개념','계산','조건해석','시간'].map(v=>`<option ${v===curType?'selected':''}>${v}</option>`).join('');
+    const scoreVal=(typeof d.score==='number'&&Number.isFinite(d.score))?d.score:'';
+    const simHtml=(d.similar||[]).map((s,j)=>`<div class="small" style="margin-top:2px">${j+1}. ${esc(typeof s==='string'?s:(s.question||''))}${(s&&typeof s==='object'&&s.answer)?` <b>(정답: ${esc(s.answer)})</b>`:''}</div>`).join('');
+    return `<div class="draft">
+      <b>해석 검수 ${i+1}</b> <span class="small">${d.interpreted?('AI 해석 완료'+(d.model?' · '+esc(d.model):'')):'사진 첨부 완료'}</span>
+      <img src="${d.photo}" alt="오답 사진" style="margin-top:10px">
+      <label>학생 이름</label>
+      <input id="dStudent${i}" value="${esc(d.student||'')}" placeholder="학생 이름 확인">
+      <div class="row">
+        <div><label>수학 단원·개념</label><input id="dConcept${i}" value="${esc(d.concept||'')}" placeholder="예: 일차방정식"></div>
+        <div><label>난이도</label><select id="dLevel${i}">${lvlOpts}</select></div>
+      </div>
+      <div class="row">
+        <div><label>오답 유형</label><select id="dType${i}">${typeOpts}</select></div>
+        <div><label>풀이 점수 (0~100 · 1점 단위)</label><input id="dScore${i}" type="number" min="0" max="100" step="1" value="${scoreVal}"></div>
+      </div>
+      <label>오답 포인트 · 채점 근거</label>
+      <textarea id="dMemo${i}">${esc(d.memo||'')}</textarea>
+      ${simHtml?`<label>맞춤 유사문제 3개 (정답 포함)</label>${simHtml}`:''}
+      <button class="mint" onclick="confirmDraft(${i})">검수 확정 + 오답노트 저장 (2토큰 차감)</button>
+      <button class="ghost" onclick="drafts.splice(${i},1);renderDrafts()">버리기</button>
+      <div id="dMsg${i}" class="small" style="margin-top:6px;min-height:16px"></div>
+    </div>`;
+  }).join('');
+}
+async function confirmDraft(i){
+  const d=drafts[i];if(!d)return;
+  if(!currentUser){setMsg(document.getElementById('dMsg'+i),'먼저 상단에서 로그인해 주세요.',false);return}
+  const student=((document.getElementById('dStudent'+i)||{}).value||'').trim();
+  const concept=((document.getElementById('dConcept'+i)||{}).value||'').trim()||'기타 수학';
+  const level=((document.getElementById('dLevel'+i)||{}).value||'표준');
+  const ntype=((document.getElementById('dType'+i)||{}).value||'개념');
+  let score=Number(((document.getElementById('dScore'+i)||{}).value));
+  if(!Number.isFinite(score))score=65;
+  score=Math.max(0,Math.min(100,Math.round(score)));
+  const memo=((document.getElementById('dMemo'+i)||{}).value||'').trim();
+  if(!student){setMsg(document.getElementById('dMsg'+i),'학생 이름을 확인해 주세요.',false);return}
+  if(!memo){setMsg(document.getElementById('dMsg'+i),'오답 포인트(채점 근거)를 입력해 주세요.',false);return}
+  const similarArr=(d.similar&&d.similar.length?d.similar:similar({concept,level,type:ntype})).map(s=>{
+    if(typeof s==='string')return s;
+    return `[${s.level||level}] ${s.question||''} (정답: ${s.answer||''})`;
+  });
+  const res=await api('api/notes',{method:'POST',body:JSON.stringify({student,concept,level,type:ntype,memo,score,similar:similarArr,photo:d.photo||'',ai_mode:d.ai_mode||'gemini',model:d.model||'',usage:d.usage||null,idem_key:d.id})});
+  if(!res.ok){
+    const balMsg=res.status===402?' (상단 토큰 요금표의 시뮬레이션 충전으로 테스트 토큰을 채울 수 있습니다)':'';
+    setMsg(document.getElementById('dMsg'+i),(res.error||'저장 실패')+balMsg,false);
+    return;
+  }
+  drafts.splice(i,1);renderDrafts();
+  setMsg(formMsg,student+' 학생 수학 오답 확정·저장 완료 (2토큰 차감 · 잔여 '+(res.balance!==undefined?res.balance:'-')+'토큰)',true);
+  await refreshMe();
+}
+async function del(id){
+  if(!currentUser)return;
+  await api('api/notes/'+id,{method:'DELETE'});await refreshMe();
+}
+function resetAll(){setMsg(formMsg,'로그인 계정별로 서버에 안전하게 분리 저장됩니다.',true)}
+let analysisPage=1;
+let previewAllTypes=true;
+const ALL_TYPE_SAMPLES=[
+  ['일차방정식 · 조건해석형',14],['제곱근의 성질 · 계산형',11],['지수·로그함수(수I) · 조건해석형',9],
+  ['다항식·인수분해(고등) · 계산형',7],['삼각함수(수I) · 개념형',6],['미분법(수II/미적분) · 개념형',6],
+  ['수열(수I) · 개념형',5],['함수의 극한·연속(수II) · 조건해석형',5],['적분법(수II/미적분) · 계산형',4],
+  ['집합과 명제(고등) · 개념형',4],['함수·합성역함수(고등) · 개념형',4],['경우의 수·확률과 통계 · 조건해석형',3],
+  ['기하·벡터 · 개념형',3],['복소수·이차방정식(고등) · 계산형',3],['부등식 · 계산형',3],
+  ['연립방정식 · 계산형',2],['도형·삼각비 · 조건해석형',2],['문자와 식 · 계산형',2],
+  ['수와 연산 · 계산형',1],['기타 수학 · 시간형',1]
+];
+async function seedAllTypes(){
+  if(!currentUser){setMsg(formMsg,'먼저 상단에서 로그인해 주세요.',false);return}
+  const presets=[
+    ['김민준','일차방정식','표준','조건해석','거리·속력·시간 식 오류'],['김민준','일차방정식','표준','조건해석','농도 식 오류'],
+    ['이서연','제곱근의 성질','표준','계산','근호 밖 부호 실수'],['이서연','다항식·인수분해(고등)','표준','계산','나머지정리 항등식 실수'],
+    ['박지호','지수·로그함수(수I)','심화','조건해석','로그 진수조건(>0) 누락'],['박지호','지수·로그함수(수I)','심화','조건해석','밑 범위(0<a<1) 부등호 반전'],
+    ['최유진','삼각함수(수I)','표준','개념','삼각방정식 주기·대칭성 누락'],['정하은','수열(수I)','심화','개념','등비수열 첫째항 예외 처리 누락'],
+    ['강도윤','함수의 극한·연속(수II)','심화','조건해석','0/0 꼴 극한값 조건 해석 오류'],['윤서아','미분법(수II/미적분)','심화','개념','극대·극소 도함수 부호 변화 판별 오류'],
+    ['한결','적분법(수II/미적분)','표준','계산','정적분 넓이 부호 구간 분리 실수'],['임수빈','집합과 명제(고등)','기초','개념','필요충분조건 역/대우 혼동'],
+    ['송지안','함수·합성역함수(고등)','표준','개념','역함수 정의역·치역 교차 오류'],['오민석','경우의 수·확률과 통계','심화','조건해석','중복조합(H) 조건 누락'],
+    ['백지우','기하·벡터','심화','개념','벡터 내적 수직 조건 적용 오류'],['신태양','복소수·이차방정식(고등)','표준','계산','음수의 제곱근 i 부호 실수'],
+    ['김민준','부등식','표준','계산','음수 나눗셈 부등호 반전'],['이서연','연립방정식','기초','계산','가감법 부호 실수'],
+    ['박지호','도형·삼각비','표준','조건해석','보조선 조건 누락'],['최유진','문자와 식','기초','계산','동류항 정리 실수']
+  ];
+  for(const [student,concept,level,type,memo] of presets){
+    const score=type==='계산'?79:(type==='조건해석'?48:32);
+    await api('api/notes',{method:'POST',body:JSON.stringify({student,concept,level,type,memo,score,similar:similar({concept,level,type}),photo:''})});
+  }
+  previewAllTypes=false;
+  setMsg(formMsg,'중·고등 전체 20개 유형 테스트 데이터를 추가했습니다.',true);
+  await refreshMe();
+}
+function togglePreviewAll(){previewAllTypes=!previewAllTypes;analysisPage=1;renderAnalysis()}
+function setAnalysisPage(p){analysisPage=Math.max(1,p);renderAnalysis()}
+function renderAnalysis(){
+  const today=new Date().toISOString().slice(0,10);
+  if(rankDate)rankDate.textContent='(기준일 '+today+' · 매일 자동 집계)';
+  const medals=['🥇 1위','🥈 2위','🥉 3위'];
+  if(!currentUser){
+    const sRanked=ALL_TYPE_SAMPLES.slice(0,3);
+    const sTotal=ALL_TYPE_SAMPLES.reduce((s,x)=>s+x[1],0);
+    const top3Only='<div class="top3-pin"><div class="small" style="font-weight:700;color:#1e40af;margin-bottom:4px">📌 오답률 TOP 3 (비로그인 미리보기)</div>'+
+      sRanked.map(([k,c],i)=>`<div class="top3-row"><span><b>${medals[i]}</b> ${esc(k)}</span><span><b>${Math.round(c/sTotal*100)}%</b> (${c}건)</span></div>`).join('')+'</div>'+
+      '<div class="small" style="margin-top:8px">🔒 4위 이하 세부 오답 유형 분석은 <b>로그인 후</b> 확인할 수 있습니다.</div>';
+    analysis.innerHTML=top3Only;
+    return;
+  }
+  let ranked=[], total=0, modeTag='';
+  if(previewAllTypes){
+    ranked=ALL_TYPE_SAMPLES;
+    total=ranked.reduce((s,x)=>s+x[1],0);
+    modeTag='<div class="small" style="margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px"><span>📊 현재 <b>중·고등 전체 유형 샘플(20종)</b> 표시 중</span><button type="button" class="ghost" style="margin:0;padding:4px 10px;font-size:11px" onclick="togglePreviewAll()">내 오답 데이터로 보기</button></div>';
+  }else{
+    if(!data.length){analysis.innerHTML='오답을 확정하면 오답률 1~3위 고정 + 페이지당 5개 순위가 표시됩니다. <button type="button" class="ghost" style="margin:0 0 0 6px;padding:4px 10px;font-size:11px" onclick="togglePreviewAll()">전체 유형 샘플 보기</button>';return}
+    const counts={};
+    data.forEach(w=>{const k=w.concept+' · '+w.type+'형';counts[k]=(counts[k]||0)+1});
+    ranked=Object.entries(counts).sort((a,b)=>b[1]-a[1]);
+    total=data.length;
+    modeTag='<div class="small" style="margin-bottom:8px;display:flex;justify-content:space-between;align-items:center;gap:8px"><span>내 오답 데이터 기준</span><button type="button" class="ghost" style="margin:0;padding:4px 10px;font-size:11px" onclick="togglePreviewAll()">전체 유형 샘플 보기</button></div>';
+  }
+  const top3Html='<div class="top3-pin"><div class="small" style="font-weight:700;color:#1e40af;margin-bottom:4px">📌 오답률 TOP 3 (상단 고정)</div>'+
+    ranked.slice(0,3).map(([k,c],i)=>`<div class="top3-row"><span><b>${medals[i]}</b> ${esc(k)}</span><span><b>${Math.round(c/total*100)}%</b> (${c}건)</span></div>`).join('')+'</div>';
+  const rest=ranked.slice(3);
+  const perPage=5;
+  const totalPages=Math.max(1,Math.ceil(rest.length/perPage));
+  if(analysisPage>totalPages)analysisPage=totalPages;
+  const slice=rest.slice((analysisPage-1)*perPage,analysisPage*perPage);
+  const listHtml=slice.length?slice.map(([k,c],idx)=>{
+    const rank=4+(analysisPage-1)*perPage+idx;
+    const pct=Math.round(c/total*100);
+    return `<div style="margin:7px 0"><b>${rank}위. ${esc(k)}</b> ${c}건 (${pct}%)<div class="bar"><i style="width:${pct}%"></i></div></div>`;
+  }).join(''):'<div class="small">4위 이하 유형이 더 쌓이면 이곳에 페이지당 5개씩 표시됩니다.</div>';
+  const pagerHtml=rest.length?`<div class="pager"><button class="ghost" onclick="setAnalysisPage(${analysisPage-1})" ${analysisPage<=1?'disabled':''}>◀ 이전</button><span class="small">${analysisPage} / ${totalPages} 페이지 (페이지당 5개 · 총 ${ranked.length}개 유형)</span><button class="ghost" onclick="setAnalysisPage(${analysisPage+1})" ${analysisPage>=totalPages?'disabled':''}>다음 ▶</button></div>`:'';
+  analysis.innerHTML=modeTag+top3Html+listHtml+pagerHtml;
+}
+function render(){
+  if(currentUser){
+    document.querySelectorAll('.auth-only').forEach(el=>el.style.display='');
+    authLoggedOut.style.display='none';authLoggedIn.style.display='flex';
+    whoTitle.textContent='👤 '+currentUser.display_name+' (@'+currentUser.username+')';
+    userBadge.textContent='👤 '+currentUser.username;
+    tokenBadge.textContent='잔여 토큰 '+currentUser.balance.toLocaleString()+'개';
+    kTokens.textContent=currentUser.balance.toLocaleString();kUsed.textContent=currentUser.used.toLocaleString();
+    fbLockNotice.style.display='none';fbFormWrap.style.display='block';
+    if(!fbAuthor.value)fbAuthor.value=currentUser.display_name;
+  }else{
+    document.querySelectorAll('.auth-only').forEach(el=>el.style.display='none');
+    authLoggedOut.style.display='block';authLoggedIn.style.display='none';
+    userBadge.textContent='🔒 로그인 필요';
+    tokenBadge.textContent='잔여 토큰 -';
+    kTokens.textContent='-';kUsed.textContent='-';
+    fbLockNotice.style.display='block';fbFormWrap.style.display='none';
+  }
+  const students=[...new Set(data.map(w=>w.student))];
+  kStudents.textContent=currentUser?students.length:'-';kWrongs.textContent=currentUser?data.length:'-';
+  const counts={};data.forEach(w=>counts[w.concept+' · '+w.type+'형']=(counts[w.concept+' · '+w.type+'형']||0)+1);
+  const top=Object.entries(counts).sort((a,b)=>b[1]-a[1])[0];
+  kTop.textContent=currentUser?(top?top[0]:'-'):'-';
+  renderAnalysis();
+  updateGuestUploadUI();
+  tbody.innerHTML=!currentUser?'<tr><td colspan="8" class="small">🔒 로그인한 아이디별로 수학 오답노트를 조회할 수 있습니다. 상단에서 로그인해 주세요.</td></tr>':(data.length?data.map(w=>{const sc=Number.isFinite(w.score)?w.score:65;const scCls=sc>=80?'var(--ok)':(sc>=50?'var(--warn)':'var(--bad)');return `<tr><td>${w.photo?`<img class="thumb" src="${esc(w.photo||'')}" alt="오답 사진">`:'-'}</td><td><b>${esc(w.student)}</b><br><span class="small">${w.date}</span></td><td>수학 · ${esc(w.concept)}<br><span class="small">${esc(w.level)}</span></td><td><span class="tag t-${w.type}">${esc(w.type)}형</span></td><td><b style="color:${scCls}">${sc}점</b><span class="small">/100</span></td><td>${esc(w.memo)}</td><td>${(w.similar||[]).map((s,i)=>`${i+1}. ${esc(s)}`).join('<br>')}</td><td class="noprint"><button class="del" onclick="del(${w.id})">삭제</button></td></tr>`}).join(''):'<tr><td colspan="8" class="small">이 아이디에 등록된 오답이 아직 없습니다.</td></tr>');
+  const cur=reportStudent.value;
+  reportStudent.innerHTML=currentUser?students.map(s=>`<option ${s===cur?'selected':''}>${esc(s)}</option>`).join(''):'<option value="">로그인 필요</option>';
+  if(currentUser){
+    ledgerOwner.textContent='(@'+currentUser.username+')';
+    ledgerBalanceBox.innerHTML='<div style="font-size:26px;font-weight:800;color:var(--navy)">'+currentUser.balance.toLocaleString()+'개</div><div class="small">현재 로그인한 아이디의 남은 토큰 잔액입니다.</div>';
+  }else{
+    ledgerOwner.textContent='';
+    ledgerBalanceBox.textContent='🔒 로그인하면 내 아이디의 남은 토큰 잔액이 표시됩니다.';
+  }
+  renderReport();
+}
+function renderReport(){
+  if(!currentUser){report.textContent='🔒 로그인한 아이디별로 내 학생의 학부모 리포트를 볼 수 있습니다.';return}
+  const s=reportStudent.value;if(!s){report.textContent='이 아이디에 등록된 학생이 아직 없습니다.';return}
+  const mine=data.filter(w=>w.student===s);
+  const counts={};mine.forEach(w=>counts[w.type]=(counts[w.type]||0)+1);
+  const top=Object.entries(counts).sort((a,b)=>b[1]-a[1])[0];
+  const concepts=[...new Set(mine.map(w=>w.concept))].join(', ');
+  const avgScore=Math.round(mine.reduce((a,w)=>a+(Number.isFinite(w.score)?w.score:65),0)/mine.length);
+  report.textContent=`[수학 주간 학습 리포트] ${s} 학생\n\n이번 주 수학 오답 ${mine.length}건을 사진으로 분석했습니다.\n평균 풀이과정 점수: ${avgScore}점 / 100점 (1점 단위 채점 · 직관적 생략 인정 / 잘못된 풀이법 엄격 감점)\n주요 취약 유형: ${top?top[0]+'형 ('+top[1]+'건)':'-'}\n복습 단원: ${concepts}\n\n다음 주 계획: 취약 유형 유사문제로 복습하고, 다음 수업에서 재확인 퀴즈를 진행합니다.\n가정에서는 오답노트를 한 번 읽어보도록 격려해 주세요.`;
+}
+
+function copyReport(){
+  const txt=report.textContent;
+  const ta=document.createElement('textarea');ta.value=txt;ta.style.position='fixed';ta.style.opacity='0';
+  document.body.appendChild(ta);ta.focus();ta.select();
+  let ok=false;try{ok=document.execCommand('copy')}catch(e){}
+  document.body.removeChild(ta);
+  if(ok)setMsg(copyMsg,'리포트를 복사했습니다. (0토큰)',true);
+  else setMsg(copyMsg,'위 리포트 박스를 길게 눌러 직접 복사해 주세요.',false);
+}
+function exportCsv(){
+ const rows=[['학생','과목','단원','유형','오답포인트','날짜'],...data.map(w=>[w.student,'수학',w.concept,w.type,w.memo,w.date])];
+ const csv='\ufeff'+rows.map(r=>r.map(c=>`"${String(c).replaceAll('"','""')}"`).join(',')).join('\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='math-odapnote.csv';a.click();
+}
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function renderFeedbacks(){
+  fbList.innerHTML=feedbacks.length?feedbacks.map(f=>`<tr><td><span class="tag t-조건해석">${esc(f.category||f.cat)}</span>${f.is_secret?' <span class="tag t-계산">🔒 비밀글</span>':''}</td><td><b>${esc(f.author)}</b> <span class="small">(@${esc(f.username)})</span></td><td style="color:${f.locked?'var(--muted)':'inherit'}">${esc(f.body)}</td><td class="small">${esc(f.created_at||f.date)}</td><td class="noprint">${currentUser&&(currentUser.username===f.username||currentUser.username==='admin')?`<button class="del" onclick="delFeedback(${f.id})">삭제</button>`:''}</td></tr>`).join(''):'<tr><td colspan="5" class="small">아직 등록된 고객의견이 없습니다.</td></tr>';
+}
+async function addFeedback(){
+  if(!currentUser){setMsg(fbMsg,'고객의견 작성은 로그인 후에만 가능합니다.',false);return}
+  const category=fbCat.value,author=fbAuthor.value.trim()||currentUser.display_name,body=fbBody.value.trim(),is_secret=fbSecret.checked;
+  if(!body){setMsg(fbMsg,'개선 의견 내용을 입력해 주세요.',false);return}
+  const res=await api('api/feedback',{method:'POST',body:JSON.stringify({category,author,body,is_secret})});
+  if(!res.ok){setMsg(fbMsg,res.error||'등록 실패',false);return}
+  fbBody.value='';fbSecret.checked=false;setMsg(fbMsg,is_secret?'비밀글로 등록되었습니다 (본인·운영자만 열람).':'소중한 의견이 등록되었습니다. 감사합니다!',true);await refreshMe();
+}
+async function delFeedback(id){
+  if(!currentUser)return;
+  await api('api/feedback/'+id,{method:'DELETE'});await refreshMe();
+}
+// 10서클 대마법사 · 무협 · 선협 수학 퀘스트 1,000종 (25개 테마 × 40종, 한자·영문 병기)
+const FANTASY_1000=(()=>{
+  const list=[];
+  const mages=['아르카디아(Arcadia)','카엘룸(Caelum)','루나리스(Lunaris)','발타자르(Balthazar)','세레나(Serena)','모르가나(Morgana)','에리온(Erion)','드라코닉(Draconic)','실피드(Sylphid)','제피로스(Zephyrus)'];
+  const guilds=['백은 송곳니(Silver Fang)','붉은 혜성(Red Comet)','황금 나침반(Golden Compass)','청명 마탑(淸明魔塔)','심연의 서약(Abyss Pact)','별빛 수호단(Starlight Guard)','폭풍의 검(Storm Blade)','에테르 길드(Aether Guild)','새벽 여명(Dawn Break)','철혈 기사단(鐵血騎士團)'];
+  const weapons=[['백염(白焰)','흑영(黑影)'],['청룡언월도(靑龍偃月刀)','적토마검(赤兎魔劍)'],['성검 엑스칼리버(Excalibur)','마검 다인슬라이프(Dainsleif)'],['태양창(太陽槍)','월영검(月影劍)'],['뇌신검(雷神劍)','풍백도(風伯刀)'],['천마검(天魔劍)','무극도(無極刀)'],['화룡검(火龍劍)','빙결창(氷結槍)'],['파천검(破天劍)','멸절도(滅絶刀)'],['신수검(神獸劍)','혈마도(血魔刀)'],['태극검(太極劍)','혼돈부(混沌斧)']];
+  const relics=['용비늘 갑옷(Dragon Scale Armor)','불사조 망토(Phoenix Cloak)','미스릴 반지(Mithril Ring)','현자의 지팡이(Sage Staff)','심연의 부츠(Abyss Boots)','성광의 방패(Holy Shield)','마나 수정구(Mana Orb)','천공의 날개(Sky Wing)','별빛 목걸이(Starlight Necklace)','시간의 모래시계(Hourglass)'];
+  const sects=['화산파(華山派)','종남파(終南派)','무당파(武當派)','곤륜파(崑崙派)','점창파(點蒼派)','공동파(崆峒派)','청성파(靑城派)','아미파(峨嵋派)'];
+  const realms=['연기기(鍊氣期)','축기기(築基期)','금단기(金丹期)','원영기(元嬰期)','화신기(化神期)','합체기(合體期)','대승기(大乘期)','도겁기(渡劫期)'];
+  // 1~40: [판타지] 마탑 마력로 일차방정식
+  for(let i=0;i<40;i++){
+    const a=2+(i%7), x=4+(i%9), b=2+((i*3)%15), rhs=a*x+b, m=mages[i%10];
+    list.push({id:list.length+1,genre:'마탑(魔塔) 마력로',q:`${m} 마탑(魔塔)의 마력 코어(Mana Core)가 폭주 직전이다! 출력 x에 ${a}배를 걸고 안정화 룬(Rune) ${b}을 더했더니 임계치(臨界値) ${rhs}가 되었다. 코어를 진정시킬 x는?`,ans:String(x),win:`✨ "10서클(10th Circle)의 직관이라 해도 믿겠어!" ${m} 마탑이 황금빛으로 안정되었습니다! (정답: ${x})`,lose:`💥 푸쉬익—! 마력 코어(Mana Core)가 헛웃음을 칩니다! "정답은 ${x}이었소!"`});
+  }
+  // 41~80: [판타지] 드래곤 암시장 할인
+  for(let i=0;i<40;i++){
+    const price=(2+(i%10))*100, pct=(1+(i%4))*10, ans=price*(100-pct)/100, item=relics[i%10];
+    list.push({id:list.length+1,genre:'드래곤(Dragon) 암시장',q:`고블린(Goblin) 상인이 금화(Gold) ${price}냥짜리 '${item}'을 추천서 덕분에 ${pct}% 할인해 준다. 지불할 금화는 몇 냥인가?`,ans:String(ans),win:`🐉 고블린(Goblin)이 엄지를 세웁니다! "계산이 칼같군! ${ans}냥 딱 맞소!"`,lose:`🪙 쨍그랑! 고블린이 금화 주머니(Pocket)를 낚아챕니다. "크크, ${ans}냥인데!"`});
+  }
+  // 81~120: [판타지] 던전 연금술 비례식
+  for(let i=0;i<40;i++){
+    const a=2+(i%5), b=a+2+(i%4), mult=2+(Math.floor(i/5)%7), red=a*mult, blue=b*mult;
+    list.push({id:list.length+1,genre:'던전(Dungeon) 연금술',q:`S급(S-Rank) 포션(Potion)을 만들려면 적혈초(赤血草)와 청마정석(Blue Mana Stone)을 ${a}:${b} 비율로 섞어야 한다. 적혈초 ${red}개를 넣었다면 청마정석은 몇 개?`,ans:String(blue),win:`🧪 영롱한 S급 엘릭서(Elixir) 완성! (정답: ${blue}개)`,lose:`☠️ 펑! 슬라임(Slime)이 튀어나왔습니다! "청마정석은 ${blue}개였어야지!"`});
+  }
+  // 121~160: [판타지] 헌터 길드 정산
+  for(let i=0;i<40;i++){
+    const members=3+(i%4), avg=110+((i*7)%12)*10, bonus=20+((i*3)%9)*10, total=members*avg+bonus, g=guilds[i%10];
+    list.push({id:list.length+1,genre:'헌터(Hunter) 길드',q:`'${g}' 파티원 ${members}명이 마석(Mana Stone)을 평균 ${avg}개씩 챙기고 길드 보너스(Bonus) ${bonus}개를 더 받았다. 마석 총합은?`,ans:String(total),win:`⚔️ 길드 접수원(Receptionist)이 감탄합니다! "오차 0! 총 ${total}개!"`,lose:`📜 접수원이 고개를 젓습니다. "세금 떼이기 전에 다시! 총 ${total}개입니다!"`});
+  }
+  // 161~200: [판타지] 회귀자 쿨타임
+  for(let i=0;i<40;i++){
+    const v=30+(i%8)*10, t=2+(Math.floor(i/8)%5), dist=v*t;
+    list.push({id:list.length+1,genre:'회귀자(Regressor) 퀘스트',q:`회귀자(Regressor) ${(i%7)+2}회차! 마왕성(魔王城)까지 ${dist}km, 비공정 마도선(Airship)이 시속 ${v}km로 날아간다. 도착까지 걸리는 시간(시간)은?`,ans:String(t),win:`⏳ 회귀의 시계(Chronos)가 딱 맞았습니다! ${t}시간 만에 선제타격 성공!`,lose:`🕰️ 앗, ${t}시간인데 마왕(Demon King)이 이미 커피를 마시고 기다립니다!`});
+  }
+  // 201~240: [판타지] 정령왕 계약 (등비)
+  for(let i=0;i<40;i++){
+    const start=1+(i%6), r=2+(i%2), step=2+(Math.floor(i/6)%4), ans=start*(r**step);
+    list.push({id:list.length+1,genre:'정령왕(Spirit King) 계약',q:`정령왕(Spirit King)이 매 분마다 마나(Mana)를 ${r}배씩 불려 준다. 처음 마나가 ${start}일 때 ${step}분 뒤 마나는?`,ans:String(ans),win:`🌪️ 정령왕이 왕관을 기울입니다! "등비수열을 꿰뚫었군! 마나 ${ans} 개방!"`,lose:`🍃 바람이 흩어졌습니다. "${start}×${r}^${step} = ${ans}이라네, 소환사(Summoner)여!"`});
+  }
+  // 241~280: [판타지] 오크 공성전 포물선
+  for(let i=0;i<40;i++){
+    const h=1+(i%9), k=16+((i*3)%45), ans=k;
+    list.push({id:list.length+1,genre:'공성전(攻城戰) 방어',q:`오크(Orc) 투석기(Catapult) 화염탄(Fireball)의 높이 h(t) = -(t - ${h})² + ${k} (m)일 때 도달하는 최대 높이(m)는?`,ans:String(k),win:`🛡️ 대마법사의 배리어(Barrier)가 정확히 ${k}m 상공에서 화염탄을 막아냈습니다!`,lose:`🔥 콰앙! 성벽 깃발이 그을렸습니다! "꼭짓점 ${k}m였소!"`});
+  }
+  // 281~320: [판타지] 검성 무기고 (합차)
+  for(let i=0;i<40;i++){
+    const [w1,w2]=weapons[i%10], diff=2+(i%9)*2, small=6+(i%12), sum=small*2+diff, big=small+diff;
+    list.push({id:list.length+1,genre:'검성(劍聖) 무기고',q:`쌍병기 '${w1}'과 '${w2}'의 공격력(ATK) 합은 ${sum}, ${w1}이 ${w2}보다 ${diff}만큼 더 강하다. '${w1}'의 공격력은?`,ans:String(big),win:`⚡ 검성(Sword Saint)이 경의를 표합니다! "${w1}의 진가(${big})를 단번에 알아보았군!"`,lose:`🗡️ 팅! 검날이 엇갈렸습니다. "${w1}은 ${big}이오!"`});
+  }
+  // 321~360: [판타지] 10서클 결계 근과 계수
+  for(let i=0;i<40;i++){
+    const r1=1+(i%8), r2=2+(Math.floor(i/8)%7)+(i%3), b=-(r1+r2), c=r1*r2, sum=r1+r2;
+    list.push({id:list.length+1,genre:'10서클 결계(結界)',q:`고대 마도서(Grimoire) 결계식 x² ${b}x + ${c} = 0 의 두 마법 열쇠(Key) α, β에 대하여 α + β의 값은?`,ans:String(sum),win:`🔮 고대 마도서가 10서클의 인장(Seal)을 새겼습니다! "완벽하오! (정답: ${sum})"`,lose:`🌀 결계(結界)가 빙글빙글 돕니다! "근과 계수로 ${sum}이지 않소!"`});
+  }
+  // 361~400: [판타지] S급 미궁 경로의 수
+  for(let i=0;i<40;i++){
+    const doors=2+(i%8), traps=2+(Math.floor(i/8)%6), ans=doors*traps;
+    list.push({id:list.length+1,genre:'S급 미궁(Labyrinth)',q:`미궁(Labyrinth) 1층→2층 비밀 문(Gate)이 ${doors}개, 2층→보물방 포탈(Portal)이 ${traps}개일 때 보물방까지 총 경로의 수는?`,ans:String(ans),win:`💎 찰칵! 전설급 아티팩트(Artifact)가 빛납니다! "경로의 수 ${ans}가지, 탈출 성공!"`,lose:`🕸️ 함정 방(Trap Room)으로 떨어졌습니다! "곱의 법칙으로 ${ans}가지였소!"`});
+  }
+  // 401~440: [무협] 화산파 매화검법 등차수열
+  for(let i=0;i<40;i++){
+    const a1=3+(i%5), d=2+(i%4), n=4+(Math.floor(i/5)%5), an=a1+(n-1)*d, sect=sects[i%8];
+    list.push({id:list.length+1,genre:`무협(武俠) · ${sect}`,q:`${sect}의 매화검법(梅花劍法)은 1초식에서 검기(劍氣) ${a1}줄기, 매 초식마다 ${d}줄기씩 늘어난다. 제${n}초식에서 뿜어져 나오는 검기는 몇 줄기인가?`,ans:String(an),win:`🌸 흩날리는 매화 검기 속에 장로가 고개를 끄덕입니다! "일격에 제${n}초식 ${an}줄기를 읽어내다니, 참으로 기특하구나!"`,lose:`⚔️ 헛방이오! 검기가 허공에서 흩어졌습니다. "${a1} + (${n}-1)×${d} = ${an}줄기니라!"`});
+  }
+  // 441~480: [무협] 천마신교 혈마공 부등식/최솟값
+  for(let i=0;i<40;i++){
+    const need=30+(i%10)*5, cur=12+(i%7)*2, per=3+(i%4), ans=Math.ceil((need-cur)/per);
+    list.push({id:list.length+1,genre:'무협(武俠) · 천마신교(天魔神敎)',q:`천마신교(天魔神敎) 소교주가 혈마공(血魔功) 제5성을 열려면 내공(內功)이 최소 ${need}갑자 필요하다. 현재 ${cur}갑자이고 하루 수련으로 ${per}갑자씩 쌓인다면, 최소 며칠을 폐관수련(閉關修練)해야 할까?`,ans:String(ans),win:`🔥 천마의 진기가 단전에 응축되었습니다! "정확히 ${ans}일 만에 5성 돌파, 교주께서 크게 흡족해하시겠군!"`,lose:`🩸 주화입마(走火入魔) 위험! "${ans}일은 수련해야 ${need}갑자를 넘길 수 있소!"`});
+  }
+  // 481~520: [무협] 무림맹 현상금 분배
+  for(let i=0;i<40;i++){
+    const part=3+(i%5), share=(2+(i%7))*10, total=part*share+(i%3)*share, ans=share;
+    const ratioSum=1+2+(i%3); const mult=(4+(i%8))*10; const tot=ratioSum*mult; const big=Math.max(1,2,(i%3))*mult;
+    list.push({id:list.length+1,genre:'무협(武俠) · 무림맹(武林盟)',q:`무림맹(武林盟)에서 혈교 호법을 잡은 공로로 은자(銀子) ${tot}냥을 1 : 2 : ${i%3===0?1:(i%3)} 비율로 나눈다. 두 번째 고수가 받는 은자는 몇 냥인가?`,ans:String(2*mult),win:`🪙 무림맹 총관이 붓을 내려놓습니다! "추호도 틀림없는 ${2*mult}냥, 공명정대한 분배요!"`,lose:`⚖️ 은자 계산이 어긋나 협객들이 술렁입니다! "두 번째 고수 몫은 ${2*mult}냥이라오!"`});
+  }
+  // 521~560: [무협] 사천당가 만독문 독액 농도!
+  for(let i=0;i<40;i++){
+    const w=100+(i%5)*50, p1=10+(i%3)*5, addW=w, ans=(w*p1)/(w+addW);
+    const water=100+(i%4)*50, saltPct=(4+(i%4)*2)*2, finalPct=saltPct/2;
+    list.push({id:list.length+1,genre:'무협(武俠) · 사천당가(四川唐門)',q:`당가(唐門)의 칠보단장독(七步斷腸毒) ${saltPct}% 독액 ${water}g에 맑은 영천수(靈泉水) ${water}g을 그대로 더 섞어 희석했다. 새로 만들어진 독액의 농도(%)는?`,ans:String(finalPct),win:`🧪 당가 가주가 소매를 털며 웃습니다! "부피가 두 배니 농도는 절반 ${finalPct}%! 해독제 조제 자격이 있구나!"`,lose:`☠️ 컥—! 독 기운이 역류했습니다! "물 같은 양을 섞었으니 절반인 ${finalPct}%요!"`});
+  }
+  // 561~600: [무협] 소림사 금강불괴 (최소공배수/타격 주기)
+  for(let i=0;i<40;i++){
+    const pairs=[[4,6,12],[6,8,24],[4,10,20],[6,9,18],[8,12,24],[5,6,30],[6,15,30],[9,12,36]];
+    const [a,b,lcm]=pairs[i%8];
+    list.push({id:list.length+1,genre:'무협(武俠) · 소림사(少林寺)',q:`소림(少林) 나한진(羅漢陣)에서 좌측 승려는 ${a}초마다, 우측 승려는 ${b}초마다 금강종(金剛鐘)을 친다. 지금 동시에 울렸다면, 몇 초 뒤에 다시 동시에 울릴까?`,ans:String(lcm),win:`🔔 뎅—! 두 종소리가 하나로 겹치며 산사가 울립니다! "아미타불, ${lcm}초의 조화를 깨우쳤구려!"`,lose:`🙏 주지 스님이 목탁을 두드립니다. "최소공배수는 ${lcm}초이니라."`});
+  }
+  // 601~640: [무협] 남궁세가 검기 직각삼각형 (피타고라스)
+  for(let i=0;i<40;i++){
+    const triples=[[3,4,5],[5,12,13],[6,8,10],[8,15,17],[9,12,15],[7,24,25],[10,24,26],[12,16,20]];
+    const [a,b,c]=triples[i%8];
+    list.push({id:list.length+1,genre:'무협(武俠) · 남궁세가(南宮世家)',q:`남궁세가 가주가 동쪽으로 ${a}장(丈), 북쪽으로 ${b}장 떨어진 적을 향해 일직선으로 창궁검기(蒼穹劍氣)를 쏘았다. 검기가 날아간 직선 거리(장)는?`,ans:String(c),win:`⚡ 파공성(破空聲)과 함께 정확히 ${c}장 너머 표적이 두 동강 났습니다! "직각의 이치를 검에 실었구나!"`,lose:`💨 빗나갔소! "피타고라스 검결로 ${c}장이라네!"`});
+  }
+  // 641~680: [무협] 사천당문 암기 조합
+  for(let i=0;i<40;i++){
+    const n=4+(i%5), ans=n*(n-1)/2;
+    list.push({id:list.length+1,genre:'무협(武俠) · 암기(暗器) 비술',q:`서로 다른 종류의 비수(飛刀) ${n}자루 중에서 동시에 던질 2자루를 고르는 경우의 수는?`,ans:String(ans),win:`🗡️ 쉬이익—! 두 자루의 비수가 허공에서 교차하며 명중! "${n}C₂ = ${ans}가지 수를 모두 읽었군!"`,lose:`🎯 아깝소! "조합 ${n}×(${n}-1)÷2 = ${ans}가지라오!"`});
+  }
+  // 681~720: [무협] 개방 타구봉 주기(나머지)
+  for(let i=0;i<40;i++){
+    const cycle=4+(i%5), step=15+(i%25), rem=step%cycle===0?cycle:step%cycle;
+    list.push({id:list.length+1,genre:'무협(武俠) · 개방(丐幫) 타구진',q:`개방(丐幫)의 타구봉법(打狗棒法)은 1식부터 ${cycle}식까지 순서대로 반복된다. 제${step}번째 타격은 몇 식일까?`,ans:String(rem),win:`🥢 개방 방주가 술병을 흔들며 호탕하게 웃습니다! "크하하! 제${rem}식을 정확히 막아냈군!"`,lose:`🐶 앗, 타구봉에 정강이를 맞았습니다! "${step}을 ${cycle}로 나눈 나머지 제${rem}식이었소!"`});
+  }
+  // 721~760: [선협] 단전 기해 돌파 (지수·거듭제곱)
+  for(let i=0;i<40;i++){
+    const base=2+(i%3), k=3+(i%4), val=base**k, realm=realms[i%8];
+    list.push({id:list.length+1,genre:`선협(仙俠) · ${realm}`,q:`${realm} 경지에 오르려면 영기(靈氣) 총량이 ${base}^x = ${val} 을 만족해야 한다. 필요한 선근(仙根) 지수 x는?`,ans:String(k),win:`🌌 자색 선기(仙氣)가 구천(九天)을 뚫고 올라갑니다! "${realm} 완벽 돌파! (x = ${k})"`,lose:`☁️ 천지영기가 흩어집니다! "${base}를 ${k}번 곱해야 ${val}이 되지 않소!"`});
+  }
+  // 761~800: [선협] 선계 영약 연단술 (연립일차방정식)
+  for(let i=0;i<40;i++){
+    const x=2+(i%6), y=1+(Math.floor(i/6)%5), s=x+y, val=2*x+y;
+    list.push({id:list.length+1,genre:'선협(仙俠) · 연단술(煉丹術)',q:`구품 금단(九品金丹)을 빚기 위해 천년삼(千年蔘) x뿌리와 불사초(不死草) y잎을 합쳐 ${s}개, 2x + y = ${val}이 되게 넣어야 한다. 천년삼 x는 몇 뿌리인가?`,ans:String(x),win:`🏺 약로(藥爐)에서 오색 서광이 뿜어져 나옵니다! "선계의 연단 대가(大家)로다! 천년삼 ${x}뿌리!"`,lose:`💨 단약(丹藥)이 재로 변했습니다! "두 식을 빼면 x = ${x}뿌리였소!"`});
+  }
+  // 801~840: [선협] 천겁 뇌전 도과 (이차방정식 판별식/중근)
+  for(let i=0;i<40;i++){
+    const m=2+(i%9), c=m*m;
+    list.push({id:list.length+1,genre:'선협(仙俠) · 천겁(天劫) 도과',q:`아홉 겹 구천뢰(九天雷)를 한 점으로 모으는 호신진(護身陣) 방정식 x² - ${2*m}x + k = 0 이 오직 하나의 중근(重根)을 가져야 천겁을 막는다. 상수 k는?`,ans:String(c),win:`⚡ 콰르르릉—! 하늘의 천겁이 단 한 점의 중근(${c})에 막혀 산산조각 났습니다! 반선(半仙) 승천 성공!`,lose:`🌩️ 벼락을 정통으로 맞았습니다! "완전제곱식이 되려면 k = ${m}² = ${c}이어야 하오!"`});
+  }
+  // 841~880: [선협] 선문 비경 시공진 (비율)
+  for(let i=0;i<40;i++){
+    const ratio=5+(i%8)*5, days=2+(i%6), ans=ratio*days;
+    list.push({id:list.length+1,genre:'선협(仙俠) · 시공진(時空陣)',q:`'선계 비경(仙界秘境)' 안에서의 1일은 속세(俗世)의 ${ratio}일과 같다. 비경 안에서 ${days}일 동안 수련하고 나오면 속세에서는 며칠이 흘러 있을까?`,ans:String(ans),win:`🕰️ 선문(仙門)을 나서니 속세의 시간(${ans}일)이 정확히 맞아떨어집니다! "시공의 이치를 꿰뚫었군!"`,lose:`🍂 강산이 변해버렸소! "${ratio}×${days} = ${ans}일이 흘렀소!"`});
+  }
+  // 881~920: [선협] 어검술 영검 편대 (수열 합)
+  for(let i=0;i<40;i++){
+    const n=3+(i%6), ans=n*(n+1)/2;
+    list.push({id:list.length+1,genre:'선협(仙俠) · 어검술(御劍術)',q:`만검귀종(萬劍歸宗)! 1열에 영검(靈劍) 1자루, 2열에 2자루, ..., ${n}열에 ${n}자루씩 삼각형 검진(劍陣)을 펼쳤다. 하늘에 떠 있는 영검은 총 몇 자루인가?`,ans:String(ans),win:`✨ 수십 자루의 영검이 일제히 허공에 빛의 궤적을 그립니다! "총 ${ans}자루, 만검귀종 대성!"`,lose:`⚔️ 검진이 무너졌습니다! "1부터 ${n}까지의 합은 ${ans}자루라오!"`});
+  }
+  // 921~960: [선협] 곤륜산 영맥 다각형 내각의 합
+  for(let i=0;i<40;i++){
+    const n=3+(i%7), ans=(n-2)*180;
+    list.push({id:list.length+1,genre:'선협(仙俠) · 곤륜(崑崙) 진법',q:`곤륜산 영맥(靈脈)을 봉인하는 ${n}각형 팔괘진(八卦陣)의 모든 내각(內角)의 합은 몇 도(°)인가?`,ans:String(ans),win:`☯️ 태극(太極) 진법이 눈부시게 회전합니다! "180°×(${n}-2) = ${ans}°, 영맥 봉인 완료!"`,lose:`🌀 진법이 역회전합니다! "내각의 합은 ${ans}°라네!"`});
+  }
+  // 961~1000: [선협] 본명법보 강화 (연속 증가)
+  for(let i=0;i<40;i++){
+    const base=(1+(i%5))*100, p1=(1+(i%3))*10, ans=Math.round(base*(1+p1/100)*(1+p1/100));
+    list.push({id:list.length+1,genre:'선협(仙俠) · 본명법보(本命法寶)',q:`원래 위력이 ${base}인 본명법보(本命法寶)를 선옥(仙玉)으로 1차 ${p1}% 강화한 뒤, 다시 2차로 직전 위력의 ${p1}%를 추가 강화했다. 최종 위력은?`,ans:String(ans),win:`💎 법보가 찬란한 선광(仙光)을 뿜어냅니다! "복리 강화까지 계산해 내다니! 최종 위력 ${ans}!"`,lose:`🔨 깡! 강화 망치가 부러졌습니다! "단순 합이 아니라 복리라 ${ans}이오!"`});
+  }
+  return list;
+})();
+let fqCurrent=null;
+let fqSolved=Number(localStorage.getItem('odap_fq_solved')||'0')||0;
+let fqStreak=Number(localStorage.getItem('odap_fq_streak')||'0')||0;
+let fqHp=localStorage.getItem('odap_fq_hp')===null?100:Math.max(0,Math.min(100,Number(localStorage.getItem('odap_fq_hp'))||0));
+if(fqHp<=0)fqHp=100;
+function saveFantasyState(){
+  localStorage.setItem('odap_fq_solved',String(fqSolved));
+  localStorage.setItem('odap_fq_streak',String(fqStreak));
+  localStorage.setItem('odap_fq_hp',String(fqHp));
+}
+function renderFantasyHp(){
+  if(fqHpText)fqHpText.textContent=`${fqHp} / 100`;
+  if(fqHpFill){
+    fqHpFill.style.width=`${fqHp}%`;
+    fqHpFill.style.background=fqHp>=60?'#16a34a':(fqHp>=30?'#d97706':'#dc2626');
+  }
+}
+function pickRandomFantasy(excludeId){
+  let pool=FANTASY_1000;
+  if(excludeId && pool.length>1)pool=pool.filter(q=>q.id!==excludeId);
+  fqCurrent=pool[Math.floor(Math.random()*pool.length)];
+  fqTag.textContent=`퀘스트 #${fqCurrent.id}/1000 · ${fqCurrent.genre}`;
+  fqText.textContent=fqCurrent.q;
+  fqStats.textContent=`누적 해결 ${fqSolved} · 연속 성공 ${fqStreak}`;
+  renderFantasyHp();
+  fqInput.value='';
+}
+function nextFantasy(clearResult){
+  if(clearResult){fantasyResult.className='fantasy-result';fantasyResult.textContent='';}
+  pickRandomFantasy(fqCurrent?fqCurrent.id:null);
+}
+function normAns(s){return String(s||'').replace(/\s+/g,'').trim()}
+function submitFantasy(){
+  if(!fqCurrent)return;
+  const val=normAns(fqInput.value);
+  if(!val){fantasyResult.className='fantasy-result bad';fantasyResult.textContent='📜 주문을 외우려면 정답 숫자를 먼저 입력해 주세요!';return}
+  const ok=val===normAns(fqCurrent.ans);
+  if(ok){
+    fqSolved+=1;fqStreak+=1;
+    saveFantasyState();
+    fantasyResult.className='fantasy-result ok';
+    fantasyResult.innerHTML=`<b>🎉 [퀘스트 #${fqCurrent.id} 대성공!]</b> ${esc(fqCurrent.win)}<br><span class="small">새로운 랜덤 퀘스트가 아래에 즉시 소환되었습니다!</span>`;
+  }else{
+    fqStreak=0;
+    fqHp=Math.max(0,fqHp-10);
+    if(fqHp<=0){
+      const lostMsg=fqCurrent.lose;
+      fqSolved=0;fqStreak=0;fqHp=100;
+      saveFantasyState();
+      fantasyResult.className='fantasy-result bad';
+      fantasyResult.innerHTML=`<b>💀 [HP 0 · 마력 고갈!]</b> ${esc(lostMsg)}<br><b>체력이 0이 되어 모든 기록(누적 해결·연속 성공)이 초기화되었습니다!</b> HP 100으로 1회차부터 다시 도전합니다.`;
+    }else{
+      saveFantasyState();
+      fantasyResult.className='fantasy-result bad';
+      fantasyResult.innerHTML=`<b>💢 [퀘스트 #${fqCurrent.id} 주문 실패 · HP -10!]</b> ${esc(fqCurrent.lose)}<br><span class="small">남은 체력 ${fqHp}/100 · 새로운 랜덤 퀘스트가 아래에 즉시 소환되었습니다!</span>`;
+    }
+  }
+  pickRandomFantasy(fqCurrent.id);
+}
+pickRandomFantasy(null);
+render();
+renderFeedbacks();
+refreshMe();
+</script>
+</body>
+</html>
+
