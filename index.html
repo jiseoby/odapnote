@@ -88,6 +88,15 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.04
 .hp-row{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:700;margin-bottom:4px;color:#334155}
 .hp-bar{height:12px;border-radius:999px;background:#e2e8f0;overflow:hidden;border:1px solid #cbd5e1}
 .hp-bar>i{display:block;height:100%;background:#16a34a;transition:width .25s ease,background .25s ease}
+.rarity-bar{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 8px}
+.rarity-pill{padding:4px 10px;border-radius:999px;font-size:11px;font-weight:700;cursor:pointer;border:1px solid #cbd5e1;background:#fff;color:#334155;margin:0}
+.rarity-pill.active{box-shadow:0 0 0 2px rgba(99,102,241,.28)}
+.tier-badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:11px;font-weight:800;margin-right:6px;vertical-align:middle}
+.tier-신화{background:#fef2f2;color:#b91c1c;border:1px solid #fca5a5}
+.tier-전설{background:#fffbeb;color:#b45309;border:1px solid #fcd34d}
+.tier-영웅{background:#f5f3ff;color:#6d28d9;border:1px solid #c4b5fd}
+.tier-희귀{background:#eff6ff;color:#1d4ed8;border:1px solid #93c5fd}
+.tier-일반{background:#f8fafc;color:#475569;border:1px solid #cbd5e1}
 .death-modal-backdrop{position:fixed;inset:0;background:rgba(15,23,42,.72);display:none;align-items:center;justify-content:center;padding:16px;z-index:9999}
 .death-modal{background:#fff;border:2px solid #dc2626;border-radius:16px;max-width:400px;width:100%;padding:22px;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.35)}
 .death-modal h3{margin:0 0 8px;color:#b91c1c;font-size:18px}
@@ -261,8 +270,16 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.04
       </div>
       <div class="fantasy-head">
         <span class="fantasy-badge" id="fqStats">🔥 연속 정답 0회</span>
-        <span id="fqTag" style="display:none"></span>
       </div>
+      <div class="rarity-bar" id="fqRarityBar">
+        <button type="button" class="rarity-pill active" onclick="setFantasyTier('전체')">전체</button>
+        <button type="button" class="rarity-pill tier-신화" onclick="setFantasyTier('신화')">👑 신화</button>
+        <button type="button" class="rarity-pill tier-전설" onclick="setFantasyTier('전설')">🌟 전설</button>
+        <button type="button" class="rarity-pill tier-영웅" onclick="setFantasyTier('영웅')">⚔️ 영웅</button>
+        <button type="button" class="rarity-pill tier-희귀" onclick="setFantasyTier('희귀')">💎 희귀</button>
+        <button type="button" class="rarity-pill tier-일반" onclick="setFantasyTier('일반')">⚪ 일반</button>
+      </div>
+      <div id="fqTag" style="margin:2px 0 6px;font-size:12px;font-weight:700;color:#475569"></div>
       <div class="fantasy-q" id="fqText">마력 주문을 불러오는 중...</div>
       <div class="fantasy-ans-row">
         <input id="fqInput" placeholder="정답 입력 (예: 100, 100명, 100kg, 3/2)" onkeydown="if(event.key==='Enter')submitFantasy()">
@@ -567,8 +584,6 @@ function renderDrafts(){
         <button class="mint" onclick="analyzeDraft(drafts[${i}])">다시 시도</button>
         <button class="ghost" onclick="drafts.splice(${i},1);renderDrafts()">버리기</button></div>`;
     }
-    const curLevel=d.level||'표준';
-    const lvlOpts=['기초','표준','심화'].map(v=>`<option ${v===curLevel?'selected':''}>${v}</option>`).join('');
     const curType=d.type||'';
     const typeOpts=['개념','계산','조건해석','시간'].map(v=>`<option ${v===curType?'selected':''}>${v}</option>`).join('');
     const scoreVal=(typeof d.score==='number'&&Number.isFinite(d.score))?d.score:'';
@@ -576,12 +591,6 @@ function renderDrafts(){
     return `<div class="draft">
       <b>해석 검수 ${i+1}</b> <span class="small">${d.interpreted?('AI 해석 완료'+(d.model?' · '+esc(d.model):'')):'사진 첨부 완료'}</span>
       <img src="${d.photo}" alt="오답 사진" style="margin-top:10px">
-      <label>학생 이름</label>
-      <input id="dStudent${i}" value="${esc(d.student||'')}" placeholder="학생 이름 확인">
-      <div class="row">
-        <div><label>수학 단원·개념</label><input id="dConcept${i}" value="${esc(d.concept||'')}" placeholder="예: 일차방정식"></div>
-        <div><label>난이도</label><select id="dLevel${i}">${lvlOpts}</select></div>
-      </div>
       <div class="row">
         <div><label>오답 유형</label><select id="dType${i}">${typeOpts}</select></div>
         <div><label>풀이 점수 (0~100 · 1점 단위)</label><input id="dScore${i}" type="number" min="0" max="100" step="1" value="${scoreVal}"></div>
@@ -598,15 +607,14 @@ function renderDrafts(){
 async function confirmDraft(i){
   const d=drafts[i];if(!d)return;
   if(!currentUser){setMsg(document.getElementById('dMsg'+i),'먼저 상단에서 로그인해 주세요.',false);return}
-  const student=((document.getElementById('dStudent'+i)||{}).value||'').trim();
-  const concept=((document.getElementById('dConcept'+i)||{}).value||'').trim()||'기타 수학';
-  const level=((document.getElementById('dLevel'+i)||{}).value||'표준');
+  const student=(d.student||currentUser.display_name||currentUser.username||'학생').trim();
+  const concept=(d.concept||'기타 수학').trim();
+  const level=(d.level||'표준').trim();
   const ntype=((document.getElementById('dType'+i)||{}).value||'개념');
   let score=Number(((document.getElementById('dScore'+i)||{}).value));
   if(!Number.isFinite(score))score=65;
   score=Math.max(0,Math.min(100,Math.round(score)));
   const memo=((document.getElementById('dMemo'+i)||{}).value||'').trim();
-  if(!student){setMsg(document.getElementById('dMsg'+i),'학생 이름을 확인해 주세요.',false);return}
   if(!memo){setMsg(document.getElementById('dMsg'+i),'오답 포인트(채점 근거)를 입력해 주세요.',false);return}
   const similarArr=(d.similar&&d.similar.length?d.similar:similar({concept,level,type:ntype})).map(s=>{
     if(typeof s==='string')return s;
@@ -970,13 +978,48 @@ function getMatchingFantasyPool(concept){
   });
   return matched.length?matched:null;
 }
+let fqTierFilter='전체';
+const TIER_META={
+  신화:{icon:'👑',order:1},
+  전설:{icon:'🌟',order:2},
+  영웅:{icon:'⚔️',order:3},
+  희귀:{icon:'💎',order:4},
+  일반:{icon:'⚪',order:5},
+};
+function getFantasyTier(q){
+  const id=Number(q&&q.id)||0;
+  if((id>=321&&id<=360)||(id>=801&&id<=840)||(id>=961&&id<=1000))return '신화';
+  if((id>=201&&id<=280)||(id>=721&&id<=760)||(id>=881&&id<=920))return '전설';
+  if((id>=281&&id<=320)||(id>=441&&id<=480)||(id>=521&&id<=560)||(id>=601&&id<=680)||(id>=761&&id<=800)||(id>=921&&id<=960))return '영웅';
+  if((id>=161&&id<=200)||(id>=361&&id<=440)||(id>=561&&id<=600)||(id>=681&&id<=720)||(id>=841&&id<=880))return '희귀';
+  return '일반';
+}
+function setFantasyTier(t){
+  fqTierFilter=t||'전체';
+  document.querySelectorAll('#fqRarityBar .rarity-pill').forEach(btn=>{
+    const label=btn.textContent||'';
+    const isAct=(fqTierFilter==='전체'&&label.startsWith('전체'))||(fqTierFilter!=='전체'&&label.includes(fqTierFilter));
+    btn.classList.toggle('active',isAct);
+  });
+  pickRandomFantasy(null);
+}
 function pickRandomFantasy(excludeId){
   const matched=getMatchingFantasyPool(lastAnalyzedConcept);
   let pool=matched||FANTASY_1000;
+  if(fqTierFilter&&fqTierFilter!=='전체'){
+    const tiered=pool.filter(q=>getFantasyTier(q)===fqTierFilter);
+    if(tiered.length)pool=tiered;
+    else{
+      const globalTiered=FANTASY_1000.filter(q=>getFantasyTier(q)===fqTierFilter);
+      if(globalTiered.length)pool=globalTiered;
+    }
+  }
   if(excludeId && pool.length>1)pool=pool.filter(q=>q.id!==excludeId);
   fqCurrent=pool[Math.floor(Math.random()*pool.length)];
-  const prefix=matched&&lastAnalyzedConcept?`🎯 '${lastAnalyzedConcept}' 유사 배정 · `:'';
-  fqTag.textContent=`${prefix}퀘스트 #${fqCurrent.id}/1000 · ${fqCurrent.genre}`;
+  const tier=getFantasyTier(fqCurrent);
+  const tIcon=(TIER_META[tier]&&TIER_META[tier].icon)||'⚪';
+  const prefix=matched&&lastAnalyzedConcept&&fqTierFilter==='전체'?`🎯 '${lastAnalyzedConcept}' 유사 배정 · `:'';
+  fqTag.innerHTML=`<span class="tier-badge tier-${tier}">${tIcon} ${tier}</span>${prefix}퀘스트 #${fqCurrent.id}/1000 · ${esc(fqCurrent.genre)}`;
   fqText.textContent=fqCurrent.q;
   fqStats.textContent=`🔥 연속 정답 ${fqStreak}회`;
   renderFantasyHp();
