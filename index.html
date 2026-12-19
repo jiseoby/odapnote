@@ -530,6 +530,19 @@ async function analyzeDraft(d){
   renderSimilarCards(d);
   setMsg(formMsg,'AI 해석 완료! 아래 검수 카드에서 내용을 확인·수정한 뒤 '+(currentUser?'확정 저장(2토큰 차감)':'로그인 후 저장')+'하세요.',true);
 }
+function formatMathHtml(raw){
+  let s=esc(String(raw||''));
+  s=s.replace(/\\frac\{([^{}]+)\}\{([^{}]+)\}/g,'<span class="frac"><span class="num">$1</span><span class="den">$2</span></span>');
+  s=s.replace(/\\sqrt\{([^{}]+)\}/g,'√($1)');
+  s=s.replace(/sqrt\(([^()]+)\)/gi,'√($1)');
+  s=s.replace(/\(([^()]{1,20})\)\/\(([^()]{1,20})\)/g,'<span class="frac"><span class="num">$1</span><span class="den">$2</span></span>');
+  s=s.replace(/(^|[^0-9A-Za-z_>])([0-9A-Za-z]+)\/([0-9A-Za-z]+)(?![0-9A-Za-z_])/g,'$1<span class="frac"><span class="num">$2</span><span class="den">$3</span></span>');
+  s=s.replace(/\^\{([^{}]+)\}/g,'<sup>$1</sup>').replace(/\^([0-9A-Za-z+-]+)/g,'<sup>$1</sup>');
+  s=s.replace(/√\(([^()]+)\)/g,(_,inner)=>`<span class="sqrt"><span class="sqrt-sign">√</span><span class="sqrt-body">${inner}</span></span>`);
+  s=s.replace(/√([0-9A-Za-z]+)/g,'<span class="sqrt sqrt-inner"><span class="sqrt-sign">√</span><span class="sqrt-body">$1</span></span>');
+  s=s.replace(/&lt;=/g,'≤').replace(/&gt;=/g,'≥').replace(/!=/g,'≠');
+  return s;
+}
 function renderSimilarCards(d){
   const grid=document.getElementById('simCardsGrid');
   if(!grid||!d||!Array.isArray(d.similar)||!d.similar.length)return;
@@ -537,16 +550,18 @@ function renderSimilarCards(d){
   const genreIcon={무협:'⚔️',판타지:'🪄',우주:'🚀'};
   const genreTint={무협:'#fffbeb',판타지:'#f5f3ff',우주:'#ecfeff'};
   grid.innerHTML=d.similar.slice(0,3).map((s,i)=>{
-    const question=esc(typeof s==='string'?s:(s.question||''));
-    const answer=esc((s&&typeof s==='object')?(s.answer||''):'');
+    const rawQ=typeof s==='string'?s:(s.question||'');
+    const rawA=(s&&typeof s==='object')?(s.answer||''):'';
+    const questionHtml=formatMathHtml(rawQ);
+    const answerHtml=rawA?formatMathHtml(rawA):'-';
     const lv=esc((s&&typeof s==='object'&&s.level)||d.level||'표준');
     const gRaw=(s&&typeof s==='object'&&s.genre)||fallbackGenres[i%3];
     const gIcon=genreIcon[gRaw]||'📖';
     const gBg=genreTint[gRaw]||'#ffffff';
     return `<div class="qcard" style="background:${gBg}">
       <div class="qcard-head"><b>${gIcon} [${esc(gRaw)}] ${esc(d.concept||'수학')} · 유사문제 ${i+1}</b><span>${lv}</span></div>
-      <div class="qcard-q" style="white-space:pre-wrap">${question}</div>
-      <div class="qcard-foot"><span>수학 오답노트 by 아뎁투스 아스타르테스(Adeptus Astartes)</span><button type="button" class="ans-reveal" onclick="this.classList.toggle('open')"><span class="ans-hint">정답 터치하여 보기</span><span class="ans-val">정답: ${answer||'-'}</span></button></div>
+      <div class="qcard-q" style="white-space:pre-wrap;line-height:1.95">${questionHtml}</div>
+      <div class="qcard-foot"><span>수학 오답노트 by 아뎁투스 아스타르테스(Adeptus Astartes)</span><button type="button" class="ans-reveal" onclick="this.classList.toggle('open')"><span class="ans-hint">정답 터치하여 보기</span><span class="ans-val">정답: ${answerHtml}</span></button></div>
     </div>`;
   }).join('');
   if(simCardsLock)simCardsLock.style.display='none';
