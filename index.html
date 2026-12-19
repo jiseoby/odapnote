@@ -533,9 +533,9 @@ async function analyzeDraft(d){
 function renderSimilarCards(d){
   const grid=document.getElementById('simCardsGrid');
   if(!grid||!d||!Array.isArray(d.similar)||!d.similar.length)return;
-  const fallbackGenres=['무협','판타지','로맨스'];
-  const genreIcon={무협:'⚔️',판타지:'🪄',로맨스:'🌹'};
-  const genreTint={무협:'#fffbeb',판타지:'#f5f3ff',로맨스:'#fff1f2'};
+  const fallbackGenres=['무협','판타지','우주'];
+  const genreIcon={무협:'⚔️',판타지:'🪄',우주:'🚀'};
+  const genreTint={무협:'#fffbeb',판타지:'#f5f3ff',우주:'#ecfeff'};
   grid.innerHTML=d.similar.slice(0,3).map((s,i)=>{
     const question=esc(typeof s==='string'?s:(s.question||''));
     const answer=esc((s&&typeof s==='object')?(s.answer||''):'');
@@ -587,7 +587,6 @@ function renderDrafts(){
     const curType=d.type||'';
     const typeOpts=['개념','계산','조건해석','시간'].map(v=>`<option ${v===curType?'selected':''}>${v}</option>`).join('');
     const scoreVal=(typeof d.score==='number'&&Number.isFinite(d.score))?d.score:'';
-    const simHtml=(d.similar||[]).map((s,j)=>`<div class="small" style="margin-top:2px">${j+1}. ${esc(typeof s==='string'?s:(s.question||''))}${(s&&typeof s==='object'&&s.answer)?` <b>(정답: ${esc(s.answer)})</b>`:''}</div>`).join('');
     return `<div class="draft">
       <b>해석 검수 ${i+1}</b> <span class="small">${d.interpreted?('AI 해석 완료'+(d.model?' · '+esc(d.model):'')):'사진 첨부 완료'}</span>
       <img src="${d.photo}" alt="오답 사진" style="margin-top:10px">
@@ -597,7 +596,6 @@ function renderDrafts(){
       </div>
       <label>오답 포인트 · 채점 근거</label>
       <textarea id="dMemo${i}">${esc(d.memo||'')}</textarea>
-      ${simHtml?`<label>맞춤 유사문제 3개 (정답 포함)</label>${simHtml}`:''}
       <button class="mint" onclick="confirmDraft(${i})">검수 확정 + 오답노트 저장 (2토큰 차감)</button>
       <button class="ghost" onclick="drafts.splice(${i},1);renderDrafts()">버리기</button>
       <div id="dMsg${i}" class="small" style="margin-top:6px;min-height:16px"></div>
