@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>수학 오답노트 by 아뎁투스 아스타르테스(Adeptus Astartes)</title>
+<title>수학 오답노트 키우기 by 아뎁투스 아스타르테스(Adeptus Astartes)</title>
 <meta name="description" content="수학 전용 오답노트 — 오답 사진을 찍어 올리면 AI가 단원·오답 유형·0~100점 풀이 점수·맞춤 유사문제 3개·학부모 리포트를 만들어 줍니다.">
 <meta name="theme-color" content="#0f2540">
-<meta property="og:title" content="수학 오답노트 by 아뎁투스 아스타르테스(Adeptus Astartes)">
+<meta property="og:title" content="수학 오답노트 키우기 by 아뎁투스 아스타르테스(Adeptus Astartes)">
 <meta property="og:description" content="오답 사진 한 장으로 수학 오답 유형 분석·맞춤 유사문제 3개·학부모 리포트까지. 무료 체험 50토큰.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://jiseoby.github.io/odapnote/">
@@ -107,7 +107,7 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.04
 </head>
 <body>
 <header>
-  <div><h1>수학 오답노트<br><span style="display:inline-block;font-size:15px;margin-top:2px">by 아뎁투스 아스타르테스(Adeptus Astartes)</span></h1><p>수학 전용 · 오답 사진 첨부 → 해석 결과 검수 → 유형 분류 · 유사문제 · 학부모 리포트 (MVP)</p></div>
+  <div><h1>수학 오답노트 키우기<br><span style="display:inline-block;font-size:15px;margin-top:2px">by 아뎁투스 아스타르테스(Adeptus Astartes)</span></h1><p>수학 전용 · 오답 사진 첨부 → 해석 결과 검수 → 유형 분류 · 유사문제 · 학부모 리포트 (MVP)</p></div>
   <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
     <a href="#authCard" class="badge" id="userBadge" style="text-decoration:none">🔒 로그인 필요</a>
     <a href="#feedbackBoard" class="badge" style="text-decoration:none">💬 고객의견 게시판</a>
@@ -558,7 +558,7 @@ function renderSimilarCards(d){
     return `<div class="qcard" style="background:${gBg}">
       <div class="qcard-head"><b>${gIcon} [${esc(gRaw)}] ${esc(d.concept||'수학')} · 유사문제 ${i+1}</b><span>${lv}</span></div>
       <div class="qcard-q" style="white-space:pre-wrap;line-height:1.95">${questionHtml}</div>
-      <div class="qcard-foot"><span>수학 오답노트 by 아뎁투스 아스타르테스(Adeptus Astartes)</span><button type="button" class="ans-reveal" onclick="this.classList.toggle('open')"><span class="ans-hint">정답 터치하여 보기</span><span class="ans-val">정답: ${answerHtml}</span></button></div>
+      <div class="qcard-foot"><span>수학 오답노트 키우기 by 아뎁투스 아스타르테스(Adeptus Astartes)</span><button type="button" class="ans-reveal" onclick="this.classList.toggle('open')"><span class="ans-hint">정답 터치하여 보기</span><span class="ans-val">정답: ${answerHtml}</span></button></div>
     </div>`;
   }).join('');
   if(simCardsLock)simCardsLock.style.display='none';
