@@ -397,9 +397,12 @@ let fqUnlocked=false;
 let lastAnalyzedConcept='';
 let fqInactivityTimer=null;
 const FQ_INACTIVITY_MS=60000;
+function isOperatorUser(){
+  return !!(currentUser&&(currentUser.username==='ssyadmin'||currentUser.username==='admin'));
+}
 function updateFantasyVisibility(){
   const el=document.getElementById('fantasyQuestCard');
-  if(el)el.style.display=fqUnlocked?'block':'none';
+  if(el)el.style.display=(fqUnlocked||isOperatorUser())?'block':'none';
 }
 function clearInactivityTimer(){
   if(fqInactivityTimer){clearTimeout(fqInactivityTimer);fqInactivityTimer=null;}
