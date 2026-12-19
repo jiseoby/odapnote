@@ -295,6 +295,23 @@ th{color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.
       </div>
     </div>
   </section>
+  <section class="card" id="questRankCard">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px">
+      <h2 style="margin:0">🏆 정복 모험 명예의 전당 · TOP 100 랭킹</h2>
+      <div id="myRankBadge" class="small" style="font-weight:700;color:var(--navy)">로그인 시 최고 연속 정답이 자동 등록됩니다.</div>
+    </div>
+    <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th style="width:68px">순위</th><th>도전자</th><th style="width:120px">최고 연속 정답</th><th style="width:140px">달성 일시</th></tr></thead>
+        <tbody id="questRankList"><tr><td colspan="4" class="small">랭킹을 불러오는 중...</td></tr></tbody>
+      </table>
+    </div>
+    <div class="pager noprint" id="questRankPager" style="display:none">
+      <button type="button" class="ghost" id="qrPrev" onclick="changeRankPage(-1)">◀ 이전</button>
+      <span class="small" id="qrPageInfo"></span>
+      <button type="button" class="ghost" id="qrNext" onclick="changeRankPage(1)">다음 ▶</button>
+    </div>
+  </section>
   <div id="deathModal" class="death-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="deathModalTitle">
     <div class="death-modal">
       <h3 id="deathModalTitle">💀 사망했습니다!</h3>
@@ -340,6 +357,63 @@ async function api(path,opts={}){
   const j=await r.json().catch(()=>({ok:false,error:'서버 응답 오류'}));
   return {status:r.status,ok:r.ok,...j};
 }
+let questRankings=[];
+let questRankPage=1;
+const QR_PAGE_SIZE=20;
+async function loadQuestRankings(){
+  const res=await api('api/quest/rankings');
+  if(!res.ok)return;
+  questRankings=res.rankings||[];
+  const badge=document.getElementById('myRankBadge');
+  if(badge){
+    if(currentUser){
+      const best=Number(res.my_best_streak||0);
+      badge.textContent=res.my_rank?`내 최고 기록: ${best}연승 (현재 ${res.my_rank}위)`:`내 최고 기록: ${best}연승 (100위권 도전 중)`;
+    }else{
+      badge.textContent='로그인 시 최고 연속 정답이 자동 등록됩니다.';
+    }
+  }
+  renderQuestRankings();
+}
+function changeRankPage(delta){
+  const totalPages=Math.max(1,Math.ceil(questRankings.length/QR_PAGE_SIZE));
+  questRankPage=Math.min(totalPages,Math.max(1,questRankPage+delta));
+  renderQuestRankings();
+}
+function renderQuestRankings(){
+  const tb=document.getElementById('questRankList');
+  const pager=document.getElementById('questRankPager');
+  if(!tb)return;
+  if(!questRankings.length){
+    tb.innerHTML='<tr><td colspan="4" class="small">아직 기록이 없습니다. 첫 번째 1위 도전자가 되어 보세요!</td></tr>';
+    if(pager)pager.style.display='none';
+    return;
+  }
+  const totalPages=Math.max(1,Math.ceil(questRankings.length/QR_PAGE_SIZE));
+  if(questRankPage>totalPages)questRankPage=totalPages;
+  const slice=questRankings.slice((questRankPage-1)*QR_PAGE_SIZE,questRankPage*QR_PAGE_SIZE);
+  tb.innerHTML=slice.map(r=>{
+    const medal=r.rank===1?'🥇 1위':(r.rank===2?'🥈 2위':(r.rank===3?'🥉 3위':`${r.rank}위`));
+    const isMe=currentUser&&currentUser.username===r.username;
+    const rowStyle=isMe?'background:#ecfdf5;font-weight:700':'';
+    const label=r.display_name&&r.display_name!==r.username?`${esc(r.display_name)} (@${esc(r.username)})`:`@${esc(r.username)}`;
+    return `<tr style="${rowStyle}"><td><b>${medal}</b></td><td>${label}${isMe?' <span class="tag" style="background:#d1fae5;color:#065f46">나</span>':''}</td><td><b>🔥 ${r.best_streak}연속</b></td><td class="small">${esc(r.updated_at||'-')}</td></tr>`;
+  }).join('');
+  if(pager){
+    pager.style.display=totalPages>1?'flex':'none';
+    const info=document.getElementById('qrPageInfo');
+    if(info)info.textContent=`${questRankPage} / ${totalPages} 페이지 (총 ${questRankings.length}명 · 최대 100위)`;
+    const pBtn=document.getElementById('qrPrev');
+    const nBtn=document.getElementById('qrNext');
+    if(pBtn)pBtn.disabled=questRankPage<=1;
+    if(nBtn)nBtn.disabled=questRankPage>=totalPages;
+  }
+}
+async function syncBestStreak(streak){
+  if(!currentUser||!streak)return;
+  const res=await api('api/quest/streak',{method:'POST',body:JSON.stringify({streak})});
+  if(res&&res.ok&&res.updated)loadQuestRankings();
+}
 async function refreshMe(){
   const res=await api('api/me');
   currentUser=res.user||null;
@@ -348,6 +422,7 @@ async function refreshMe(){
   if(res.feedbacks)feedbacks=res.feedbacks;
   render();
   renderFeedbacks();
+  loadQuestRankings();
 }
 async function doLogin(){
   const username=authUser.value.trim(),password=authPass.value.trim();
@@ -1173,6 +1248,7 @@ function submitFantasy(){
   if(ok){
     fqSolved+=1;fqStreak+=1;
     saveFantasyState();
+    syncBestStreak(fqStreak);
     fantasyResult.className='fantasy-result ok';
     fantasyResult.innerHTML=`<b>🎉 [퀘스트 #${fqCurrent.id} 대성공!]</b> ${esc(fqCurrent.win)}<br><span class="small">입력: <b>${esc(raw)}</b> · 정답 인정! · 새로운 랜덤 퀘스트가 아래에 즉시 소환되었습니다.</span>`;
   }else{
@@ -1211,6 +1287,7 @@ updateFantasyVisibility();
 render();
 renderFeedbacks();
 refreshMe();
+loadQuestRankings();
 </script>
 </body>
 </html>
