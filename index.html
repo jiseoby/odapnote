@@ -967,20 +967,31 @@ function submitFantasy(){
     fqSolved+=1;fqStreak+=1;
     saveFantasyState();
     fantasyResult.className='fantasy-result ok';
-    fantasyResult.innerHTML=`<b>🎉 [퀘스트 #${fqCurrent.id} 대성공!]</b> ${esc(fqCurrent.win)}<br><span class="small">새로운 랜덤 퀘스트가 아래에 즉시 소환되었습니다!</span>`;
+    fantasyResult.innerHTML=`<b>🎉 [퀘스트 #${fqCurrent.id} 대성공!]</b> ${esc(fqCurrent.win)}<br><span class="small">입력: <b>${esc(raw)}</b> · 정답 인정! · 새로운 랜덤 퀘스트가 아래에 즉시 소환되었습니다.</span>`;
   }else{
     fqStreak=0;
     fqHp=Math.max(0,fqHp-10);
+    const expUnit=detectExpectedUnit(fqCurrent.q);
+    const parsed=parseUserAnsWithUnit(raw);
+    let reasonHint='수치 계산이나 부호·분수 변환을 다시 한 번 확인해 보세요.';
+    if(!parsed){
+      reasonHint='숫자·분수(예: 3/2)·단위 형식으로 인식되지 않았어요.';
+    }else if(expUnit&&parsed.dim&&UNIT_BASE[expUnit]&&parsed.dim===UNIT_BASE[expUnit][0]){
+      reasonHint=`단위 환산이 맞지 않아요! 문제 기준 단위는 <b>${esc(expUnit)}</b>입니다.`;
+    }else if(expUnit&&parsed.dim&&UNIT_BASE[expUnit]&&parsed.dim!==UNIT_BASE[expUnit][0]){
+      reasonHint=`단위 종류가 달라요! 문제는 <b>${esc(expUnit)}</b> 기준인데 다른 단위가 입력됐어요.`;
+    }
+    const detailLine=`<div class="small" style="margin-top:6px;line-height:1.55">• <b>직전 문제:</b> ${esc(fqCurrent.q)}<br>• <b>내 입력:</b> ${esc(raw)} → <b>실제 정답:</b> ${esc(fqCurrent.ans)}${expUnit?' ('+esc(expUnit)+')':''}<br>• <b>실패 원인:</b> ${reasonHint}</div>`;
     if(fqHp<=0){
       const lostMsg=fqCurrent.lose;
       fqSolved=0;fqStreak=0;fqHp=100;
       saveFantasyState();
       fantasyResult.className='fantasy-result bad';
-      fantasyResult.innerHTML=`<b>💀 [HP 0 · 마력 고갈!]</b> ${esc(lostMsg)}<br><b>체력이 0이 되어 모든 기록(누적 해결·연속 성공)이 초기화되었습니다!</b> HP 100으로 1회차부터 다시 도전합니다.`;
+      fantasyResult.innerHTML=`<b>💀 [HP 0 · 마력 고갈!]</b> ${esc(lostMsg)}${detailLine}<div style="margin-top:6px"><b>체력이 0이 되어 모든 기록(누적 해결·연속 성공)이 초기화되었습니다!</b> HP 100으로 1회차부터 다시 도전합니다.</div>`;
     }else{
       saveFantasyState();
       fantasyResult.className='fantasy-result bad';
-      fantasyResult.innerHTML=`<b>💢 [퀘스트 #${fqCurrent.id} 주문 실패 · HP -10!]</b> ${esc(fqCurrent.lose)}<br><span class="small">남은 체력 ${fqHp}/100 · 새로운 랜덤 퀘스트가 아래에 즉시 소환되었습니다!</span>`;
+      fantasyResult.innerHTML=`<b>💢 [퀘스트 #${fqCurrent.id} 주문 실패 · HP -10!]</b> ${esc(fqCurrent.lose)}${detailLine}<div class="small" style="margin-top:4px">남은 체력 <b>${fqHp}/100</b> · 새로운 랜덤 퀘스트가 아래에 즉시 소환되었습니다!</div>`;
     }
   }
   pickRandomFantasy(fqCurrent.id);
