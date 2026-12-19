@@ -260,7 +260,7 @@ th{color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.04
       </div>
       <div class="fantasy-q" id="fqText">마력 주문을 불러오는 중...</div>
       <div class="fantasy-ans-row">
-        <input id="fqInput" placeholder="정답 숫자 입력 (분수는 예: 3/2)" onkeydown="if(event.key==='Enter')submitFantasy()">
+        <input id="fqInput" placeholder="정답 입력 (예: 100, 100명, 100kg, 3/2)" onkeydown="if(event.key==='Enter')submitFantasy()">
         <button type="button" onclick="submitFantasy()">⚔️ 마법 주문 시전</button>
         <button type="button" class="ghost" style="margin:0" onclick="nextFantasy(true)">🎲 다른 문제 소환</button>
       </div>
@@ -889,11 +889,80 @@ function nextFantasy(clearResult){
   pickRandomFantasy(fqCurrent?fqCurrent.id:null);
 }
 function normAns(s){return String(s||'').replace(/\s+/g,'').trim()}
+function parseMathNum(raw){
+  const s=String(raw||'').replace(/,/g,'').replace(/\s+/g,'').trim();
+  if(!s)return NaN;
+  const fm=/^([+-]?\d+(?:\.\d+)?)\/([+-]?\d+(?:\.\d+)?)$/.exec(s);
+  if(fm){const d=Number(fm[2]);return d===0?NaN:Number(fm[1])/d;}
+  return Number(s);
+}
+const UNIT_BASE={
+  mg:['mass',0.001],g:['mass',1],kg:['mass',1000],t:['mass',1000000],ton:['mass',1000000],톤:['mass',1000000],그램:['mass',1],킬로그램:['mass',1000],
+  mm:['len',0.001],cm:['len',0.01],m:['len',1],km:['len',1000],미터:['len',1],킬로미터:['len',1000],센티미터:['len',0.01],밀리미터:['len',0.001],
+  초:['time',1],s:['time',1],sec:['time',1],분:['time',60],min:['time',60],시간:['time',3600],h:['time',3600],hr:['time',3600],hour:['time',3600],
+  ml:['vol',1],l:['vol',1000],리터:['vol',1000],밀리리터:['vol',1],
+  '%':['pct',1],퍼센트:['pct',1],할:['pct',10],푼:['pct',1]
+};
+function detectExpectedUnit(q){
+  const t=String(q||'');
+  const m=/\((km|cm|mm|m|kg|mg|g|ml|l|%|시간|분|초)\)\s*[은는이가]?\s*\??/i.exec(t)
+    || /(?:몇|걸리는|남은|총|전체)\s*(시간|분|초|km|cm|mm|m|kg|mg|g|ml|l|%)/i.exec(t)
+    || /(시간|분|초|km|cm|mm|m|kg|mg|g|ml|l|%)\s*[은는이가]\s*\?/i.exec(t);
+  if(!m)return null;
+  const u=m[1].toLowerCase();
+  return UNIT_BASE[u]?u:null;
+}
+function parseUserAnsWithUnit(raw){
+  let s=String(raw||'').replace(/,/g,'').replace(/^(?:정답|답|x)\s*[:=]\s*/i,'').trim();
+  if(!s)return null;
+  // 복합 시간 (예: 2시간 30분, 1분 30초)
+  const hm=/^([+-]?\d+(?:\.\d+)?)\s*시간\s*([+-]?\d+(?:\.\d+)?)\s*분$/.exec(s);
+  if(hm)return {val:Number(hm[1])*3600+Number(hm[2])*60,dim:'time',unit:'s'};
+  const ms=/^([+-]?\d+(?:\.\d+)?)\s*분\s*([+-]?\d+(?:\.\d+)?)\s*초$/.exec(s);
+  if(ms)return {val:Number(ms[1])*60+Number(ms[2]),dim:'time',unit:'s'};
+  const m=/^([+-]?\d+(?:\.\d+)?(?:\s*\/\s*[+-]?\d+(?:\.\d+)?)?)\s*([a-zA-Z가-힣%]*)$/.exec(s);
+  if(!m)return null;
+  const num=parseMathNum(m[1]);
+  if(Number.isNaN(num))return null;
+  const rawUnit=(m[2]||'').toLowerCase();
+  const ub=UNIT_BASE[rawUnit];
+  return {num,rawUnit,dim:ub?ub[0]:null,factor:ub?ub[1]:1};
+}
+function isFantasyAnswerCorrect(rawInput,expectedAns,questionText){
+  const a=normAns(rawInput),b=normAns(expectedAns);
+  if(!a)return false;
+  if(a===b)return true;
+  const expNum=parseMathNum(b);
+  const parsed=parseUserAnsWithUnit(rawInput);
+  if(parsed&&!Number.isNaN(expNum)){
+    const expUnit=detectExpectedUnit(questionText);
+    const expUb=expUnit?UNIT_BASE[expUnit]:null;
+    // 1) 질문과 사용자 모두 물리 단위가 있고 같은 차원이면 단위 환산 비교 (예: 100kg == 100,000g, 3시간 == 180분)
+    if(expUb&&parsed.dim===expUb[0]){
+      const userBase=parsed.val!==undefined?parsed.val:parsed.num*parsed.factor;
+      const expBase=expNum*expUb[1];
+      return Math.abs(userBase-expBase)<=1e-6*Math.max(1,Math.abs(expBase));
+    }
+    // 2) 질문이 %이고 사용자가 0.5처럼 소수/분수로 적었거나, 질문이 소수인데 50%로 적은 경우
+    if(expUb&&expUb[0]==='pct'&&!parsed.dim){
+      return Math.abs(parsed.num-expNum)<=1e-6||Math.abs(parsed.num*100-expNum)<=1e-6;
+    }
+    if(!expUb&&parsed.dim==='pct'){
+      return Math.abs(parsed.num*parsed.factor/100-expNum)<=1e-6||Math.abs(parsed.num-expNum)<=1e-6;
+    }
+    // 3) 그 외 숫자 + 규격명/단위(명, 개, kg 등)가 문맥상 모순 없으면 숫자 비교 허용
+    if(parsed.val===undefined){
+      if(expUb&&parsed.dim&&parsed.dim!==expUb[0])return false;
+      return Math.abs(parsed.num-expNum)<=1e-6;
+    }
+  }
+  return false;
+}
 function submitFantasy(){
   if(!fqCurrent)return;
-  const val=normAns(fqInput.value);
-  if(!val){fantasyResult.className='fantasy-result bad';fantasyResult.textContent='📜 주문을 외우려면 정답 숫자를 먼저 입력해 주세요!';return}
-  const ok=val===normAns(fqCurrent.ans);
+  const raw=String(fqInput.value||'').trim();
+  if(!raw){fantasyResult.className='fantasy-result bad';fantasyResult.textContent='📜 주문을 외우려면 정답을 먼저 입력해 주세요!';return}
+  const ok=isFantasyAnswerCorrect(raw,fqCurrent.ans,fqCurrent.q);
   if(ok){
     fqSolved+=1;fqStreak+=1;
     saveFantasyState();
