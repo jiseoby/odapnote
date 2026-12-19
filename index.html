@@ -283,6 +283,10 @@ th{color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.
         <div class="hp-row"><span>❤️ 체력 (HP)</span><span id="fqHpText">100 / 100</span></div>
         <div class="hp-bar"><i id="fqHpFill" style="width:100%"></i></div>
       </div>
+      <div class="hp-wrap">
+        <div class="hp-row"><span>💙 마력 (MP · 무료 변경)</span><span id="fqMpText">100 / 100</span></div>
+        <div class="hp-bar"><i id="fqMpFill" style="width:100%;background:#2563eb"></i></div>
+      </div>
       <div class="fantasy-head">
         <span class="fantasy-badge" id="fqStats">🔥 연속 정답 0회</span>
       </div>
@@ -312,6 +316,16 @@ th{color:var(--muted);font-size:11.5px;text-transform:uppercase;letter-spacing:.
       <button type="button" class="ghost" id="qrNext" onclick="changeRankPage(1)">다음 ▶</button>
     </div>
   </section>
+  <div id="rerollWarnModal" class="death-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="rerollWarnTitle">
+    <div class="death-modal" style="border-color:#d97706">
+      <h3 id="rerollWarnTitle" style="color:#b45309">⚠️ 고등급 퀘스트 경고</h3>
+      <p id="rerollWarnMsg">현재 문제는 영웅 등급 이상입니다. 정말 포기하고 다른 문제로 넘어가시겠습니까?</p>
+      <div style="display:flex;gap:10px">
+        <button type="button" class="ghost" style="flex:1;margin:0" onclick="closeRerollWarnModal()">계속 풀기</button>
+        <button type="button" style="flex:1;margin:0;background:#d97706" onclick="confirmRerollHighTier()">포기하고 소환</button>
+      </div>
+    </div>
+  </div>
   <div id="deathModal" class="death-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="deathModalTitle">
     <div class="death-modal">
       <h3 id="deathModalTitle">💀 사망했습니다!</h3>
@@ -1138,17 +1152,49 @@ function pickRandomFantasy(excludeId){
 }
 const FQ_FREE_REROLLS=10;
 let fqRerollCount=Number(localStorage.getItem('odap_fq_rerolls')||0);
+function renderFantasyMp(){
+  const mpEl=document.getElementById('fqMpText');
+  const mpFill=document.getElementById('fqMpFill');
+  const mp=Math.max(0,100-fqRerollCount*10);
+  if(mpEl)mpEl.textContent=isOperatorUser()?'100 / 100 (운영자)':`${mp} / 100`;
+  if(mpFill){
+    mpFill.style.width=(isOperatorUser()?100:mp)+'%';
+    mpFill.style.background=mp>=40||isOperatorUser()?'#2563eb':(mp>=10?'#f59e0b':'#94a3b8');
+  }
+}
 function updateRerollBtnLabel(){
+  renderFantasyMp();
   const btn=document.getElementById('fqRerollBtn');
   if(!btn)return;
   if(isOperatorUser()){btn.textContent='🎲 다른 문제 소환 (운영자 무료)';return;}
   if(fqRerollCount<FQ_FREE_REROLLS){
-    btn.textContent=`🎲 다른 문제 소환 (무료 ${FQ_FREE_REROLLS-fqRerollCount}/${FQ_FREE_REROLLS})`;
+    btn.textContent=`🎲 다른 문제 소환 (MP -10 · 무료 ${FQ_FREE_REROLLS-fqRerollCount}회)`;
   }else{
-    btn.textContent='🎲 다른 문제 소환 (토큰 1개)';
+    btn.textContent='🎲 다른 문제 소환 (MP 0 · 토큰 1개)';
   }
 }
-async function rerollFantasy(){
+function closeRerollWarnModal(){
+  const m=document.getElementById('rerollWarnModal');
+  if(m)m.style.display='none';
+}
+function confirmRerollHighTier(){
+  closeRerollWarnModal();
+  executeRerollFantasy();
+}
+function rerollFantasy(){
+  const tier=fqCurrent?getFantasyTier(fqCurrent):'일반';
+  if(['영웅','전설','신화'].includes(tier)){
+    const icon=(TIER_META[tier]&&TIER_META[tier].icon)||'⚠️';
+    const msg=document.getElementById('rerollWarnMsg');
+    if(msg){
+      msg.innerHTML=`현재 소환된 문제는 <b>${icon} [${tier}]</b> 등급의 희귀한 퀘스트입니다!<br>그냥 넘기지 않고 도전해 보시겠어요?<br><span class="small">포기하고 다른 문제를 소환하면 ${isOperatorUser()?'운영자 무료로 변경됩니다.':(fqRerollCount<FQ_FREE_REROLLS?'마력(MP)이 10 소모됩니다.':'토큰 1개가 소모됩니다.')}</span>`;
+    }
+    const m=document.getElementById('rerollWarnModal');
+    if(m){m.style.display='flex';return;}
+  }
+  executeRerollFantasy();
+}
+async function executeRerollFantasy(){
   if(isOperatorUser()){nextFantasy(true);return;}
   if(fqRerollCount<FQ_FREE_REROLLS){
     fqRerollCount+=1;
